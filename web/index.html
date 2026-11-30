@@ -3139,7 +3139,7 @@ function dzFill(root, list) {
 }
 function dzPlay(k) {
   S.dz.playing = k;
- else drawDiscover();
+  drawDiscover();
   const fp = $(S.view === "overview" ? "#fp_home" : "#fp_page");
   if (fp && fp.getBoundingClientRect().top < 0 || fp?.getBoundingClientRect().top > innerHeight * .6) fp.scrollIntoView({behavior: "smooth", block: "start"});
 }
@@ -6102,7 +6102,6 @@ function render() {
   drawShell(); drawJobs(); drawStream(); drawSelBar();
   if (S.view === "overview") drawOverview();
   if (S.view === "discover") drawDiscover();
-  if (S.view === "overview") drawHomeLive();
   if ($("#clog")) drawLog();
   if (D.jid) drawClipDlg(false);
 }
