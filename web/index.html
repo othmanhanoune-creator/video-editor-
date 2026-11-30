@@ -3154,7 +3154,7 @@ function dzFill(root, list) {
 }
 function dzPlay(k) {
   S.dz.playing = k;
- else drawDiscover();
+  if (S.view === "discover") drawDiscover();
   const fp = $(S.view === "overview" ? "#fp_home" : "#fp_page");
   if (fp && fp.getBoundingClientRect().top < 0 || fp?.getBoundingClientRect().top > innerHeight * .6) fp.scrollIntoView({behavior: "smooth", block: "start"});
 }
@@ -5193,7 +5193,7 @@ function tplFonts() {            // the caption fonts, so previews use the same 
   st.textContent = Object.entries(S.tpl.fonts).map(([n, f]) => `@font-face{font-family:"pcf ${n}";src:url(/fonts/${f}) format("truetype");font-display:swap}`).join("");
   document.head.append(st);
 }
-const TPL_WORDS = ["no", "way", "he", "actually", "did", "that", "bro", "this", "is", "insane"];
+const TPL_WORDS = ["precision", "in", "every", "layer", "engineered", "for", "everyday", "living"];
 // campGeo for a style: with the streamer's cam stacked at the top or bottom, the game fills the rest of the frame,
 // the captions sit on the line between, and the heading goes in the game
 function tplGeo(look) {
@@ -6103,7 +6103,7 @@ function render() {
   drawShell(); drawJobs(); drawStream(); drawSelBar();
   if (S.view === "overview") drawOverview();
   if (S.view === "discover") drawDiscover();
-  if (S.view === "overview") drawHomeLive();
+
   if ($("#clog")) drawLog();
   if (D.jid) drawClipDlg(false);
 }
