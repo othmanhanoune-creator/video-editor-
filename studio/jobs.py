@@ -1191,18 +1191,7 @@ def _run_job(job):
     d = Path(job["dir"])
     o = job["options"]
     src = job["source"]
-    # Which game this is: what the creator set, or what the title says. It decides the extra rules the AI
-    # reads and the tags every post carries.
-    game = job.get("game") or ""
-    if not game and job.get("creator"):
-        try:
-            game = (creators.get(job["creator"]) or {}).get("game") or ""
-        except Exception:  # noqa: BLE001
-            game = ""
-    if not game:
-        game = games.detect(job["title"], src.get("name"))[0] or ""
-    if game and job.get("game") != game:
-        job["game"] = game
+    game = ""
     t0 = time.time()
     job.setdefault("started_at", t0)
     notes = []

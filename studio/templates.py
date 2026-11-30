@@ -46,7 +46,7 @@ LAYOUT_NAMES = {"blur": "Full + blur", "zoom": "Zoomed in", "crop": "Fill the sc
 BUILTIN = [
     {"id": "b-bounce", "name": "Bounce", "look": _look(LEGACY["bounce"])},
     {"id": "b-hype", "name": "Hype", "look": _look(LEGACY["hype"])},
-    {"id": "b-clean", "name": "Clean", "look": _look(LEGACY["clean"])},
+    {"id": "b-clean", "name": "Changlong Corporate", "look": _look({"anim": "none", "font": "Poppins ExtraBold", "size": 82, "hi": "79B844", "outline": 3, "upper": False, "per": 5}, hook={"color": "18251C", "bgc": "FFFFFF"})},
     {"id": "b-box", "name": "Box", "look": _look({"anim": "box", "font": "Poppins Black", "size": 118, "hi": "FF2E63",
                                                   "outline": 0, "shadow": True, "per": 3})},
     {"id": "b-fill", "name": "Fill", "look": _look({"anim": "fill", "font": "Titan One", "size": 112, "hi": "4ADE80",
@@ -58,7 +58,7 @@ BUILTIN = [
     {"id": "b-podcast", "name": "Podcast split", "look": _look(LEGACY["bounce"], layout="podcast")},
     {"id": "b-cam", "name": "Cam on top", "look": _look(LEGACY["bounce"], layout="crop", cam={"x": 0, "y": 0, "w": 100, "h": 40})},
 ]
-DEFAULT_ID = "b-bounce"
+DEFAULT_ID = "b-clean"
 _BY_ID = {t["id"]: t for t in BUILTIN}
 
 _lock = threading.RLock()
