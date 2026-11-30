@@ -2680,7 +2680,7 @@ function openAcct() {
   const u = S.status.user;
   const on = S.status.accounts !== false;
   p.innerHTML = `${on ? `<div class="who2"><b>${esc(u.name)}</b><span>${esc(u.email)}</span></div>` : ""}
-    <button data-act="go" data-v="usage">${ic("bolt")}AI</button><button data-act="tour">${ic("play")}Take the tour</button>${S.status.links?.follow ? `<button data-act="feedback">${ic("chat")}Send feedback</button>` : ""}
+    <button data-act="go" data-v="usage">${ic("bolt")}AI</button>${S.status.links?.follow ? `<button data-act="feedback">${ic("chat")}Send feedback</button>` : ""}
     ${on ? `<button class="danger" data-act="logout">${ic("signout")}Sign out</button>` : ""}`;
   openPop(p, $("[data-act=acctmenu]"));
 }
@@ -2808,7 +2808,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
   put($("#foot"), (st.user ? nav("styles", ic("sliders"), "Styles") + nav("settings", ic("cog"), "Settings") : "") + (k ? `<button class="ai-card ${S.view === "usage" ? "on" : ""}" data-act="go" data-v="usage" title="${k.ready ? `AI: ${esc(k.provider || "ready")}, ${k.today_calls || 0} calls today` : "The AI is not set up"}">
       <span class="ai-ic">${ic("bolt")}</span><span class="ai-tx"><small>AI</small><b>${k.ready ? esc(k.provider || "Ready") : "Not set up"}</b></span>${k.ready ? `<span class="ai-n">${(k.today_calls || 0).toLocaleString()} today</span>` : ""}</button>` : "") +
     (S.status.user ? `<div class="me"><button class="me-btn" data-act="acctmenu" aria-haspopup="menu" aria-expanded="false">${meAvatar(S.status.user)}
-      <span class="who">${S.status.accounts === false ? `<b>More</b><span>AI, tour, updates</span>` : `<b>${esc(S.status.user.name)}</b><span>${esc(S.status.user.email)}</span>`}</span></button>
+      <span class="who">${S.status.accounts === false ? `<b>More</b><span>Studio settings</span>` : `<b>${esc(S.status.user.name)}</b><span>${esc(S.status.user.email)}</span>`}</span></button>
       <button class="icon-btn bell" data-act="bell" title="Notifications" aria-label="Notifications${S.status.unread ? `, ${S.status.unread} new` : ""}" aria-haspopup="dialog">${ic("bell")}${S.status.unread ? `<span class="dotn">${S.status.unread > 9 ? "9+" : S.status.unread}</span>` : ""}</button></div>` : ""));
   const c = creator();
   const recording = S.creators.filter(x => x.live_job).length;
@@ -2819,7 +2819,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
   if (S.view === "schedule") sub = "When your clips go out.";
   if (S.view === "overview") sub = "Internal video production workspace";
   if (S.view === "library") sub = "Company footage and finished exports.";
-  if (S.view === "settings") sub = (S.status.accounts === false ? "Your AI key, apps and storage." : "Profile, security, apps and AI.");
+  if (S.view === "settings") sub = (S.status.accounts === false ? "Your AI key, speech models and storage." : "Profile, security and AI.");
   if (S.view === "styles") sub = "How your clips look.";
   let pic = "", subHtml = null, tabs = "";
   if (S.view === "discover") {
@@ -3588,7 +3588,7 @@ function drawAdd(variant) {
     </div></div>`}</form>`;
   drawAtt(); hqNote();
 }
-const LAYOUT_SHORT = {blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", left:"Keep left", right:"Keep right", fit:"Black bars", split:"Split screen", gameplay:"Gameplay + facecam", podcast:"Podcast split"};
+const LAYOUT_SHORT = {blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", left:"Keep left", right:"Keep right", fit:"Black bars", split:"Split screen", gameplay:"Picture-in-picture", podcast:"Podcast split"};
 /* The language spoken in the video picks which speech model writes the transcript. Languages other than English
    need their model downloaded once (Settings → Speech models). */
 const LANG_NATIVE = {ar:"العربية"};
@@ -3725,7 +3725,7 @@ function attach(list) {
   if (full) toast(`You can send up to ${batchMax()} videos at a time. Start these, then add more.`, "bad");
   drawAtt();
 }
-function canGo(A = att()) { return !A.busy && (A.files.length > 0 || A.links.some(l => l.state === "ok")); }
+function canGo(A = att()) { return !A.busy && A.files.length > 0; }
 
 /* one row style for everything: picture on the left, name and details, state on the right */
 function rowHtml(A, {id, kind, thumb, len, title, sub, side, bar}) {
@@ -3942,8 +3942,8 @@ async function makeClipsRun() {
     if (r.top >= 90 && r.top <= innerHeight * .5) return;
     sc.scrollBy({top: r.top - 140, behavior: "smooth"});
   };
-  const who = targetCreator(), opts = jobOptions();
-  const links = A.links.filter(x => x.state === "ok"), files = [...A.files];
+  const who = "", opts = jobOptions();
+  const links = [], files = [...A.files];
   const hold = (name, extra) => { const j = {id: "pending-" + Math.random().toString(36).slice(2), kind: "video", creator: who || null, status: "queued", stage: "Starting", progress: 0.01,
     clips: [], options: opts, source: {type: "url", name}, title: "", campaign: opts.campaign || "", ...extra}; PENDING.set(j.id, j); S.jobs.unshift(j); return j; };
   const links2 = links.map(l => ({l, ph: hold(l.url, {title: l.info?.title || "", uploader: l.info?.uploader || "", duration: l.info?.duration || 0, thumbUrl: l.info?.thumb || ""})}));
@@ -4030,7 +4030,7 @@ function clipHtml(j, c) {
       <div class="clip-foot">
         ${busyClip ? "" : `<label class="selck" title="Select this clip"><input type="checkbox" data-sel="${key}" ${sel().has(key) ? "checked" : ""} aria-label="Select this clip"></label>`}
         ${c.status === "done" ? `<a class="btn sm icon ghost" href="${m}${esc(c.file)}?download=1" title="Download" aria-label="Download">${ic("down")}</a>` : ""}
-        <button class="btn sm icon ghost" data-act="copy" ${a} title="Copy post text" aria-label="Copy post text">${ic("copy")}</button>
+        <button class="btn sm icon ghost" data-act="copy" ${a} title="Copy clip text" aria-label="Copy clip text">${ic("copy")}</button>
         ${busyClip ? "" : `<button class="btn sm icon ghost" data-act="delclip" ${a} title="Delete this clip" aria-label="Delete this clip">${ic("trash")}</button>`}
         <span class="grow"></span>
         ${c.status === "done" ? `<button class="btn sm${Object.values(c.posts || {}).some(p => p.status !== "cancelled") ? "" : " primary"}" data-act="openclip" ${a}>${ic("film")}Review</button>` : ""}
@@ -5474,7 +5474,7 @@ const LAYOUT_PRESETS = [
   ["Keep right", {layout: "right", cam: null, cam_style: NO_CAM_LOOK}],
   ["Black bars", {layout: "fit", cam: null, cam_style: NO_CAM_LOOK}],
   ["Split screen", {layout: "split", cam: null, cam_style: NO_CAM_LOOK}],
-  ["Gameplay + facecam", {layout: "gameplay", cam: null, cam_style: NO_CAM_LOOK}],
+  ["Picture-in-picture", {layout: "gameplay", cam: null, cam_style: NO_CAM_LOOK}],
 ];
 const same = (a, b) => Object.keys(b).every(k => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
 const CAM_AT = {top: {x: 0, y: 0, w: 100, h: 40}, bottom: {x: 0, y: 60, w: 100, h: 40}, corner: {x: 4, y: 4, w: 44, h: 17}};
@@ -5832,7 +5832,7 @@ async function drawSettings() {
   try {
     if (tab === "app") {
       body.innerHTML = `<section class="set-sec"><h2>Changlong Flor Studio as an app</h2><p class="help">Put a Changlong Flor Studio icon on your desktop and in the Start menu. Clicking it starts Changlong Flor Studio and opens it in its own window, so you never have to run a command again.</p>
-        <div class="row" style="margin:14px 0"><img src="/brand/peakcut.ico" alt="" width="40" height="40"><button class="btn primary" data-act="mkicon">${ic("down")}Create the Changlong Flor Studio icon</button></div>
+        <div class="row" style="margin:14px 0"><img src="/brand/favicon.svg" alt="" width="40" height="40"><button class="btn primary" data-act="mkicon">${ic("down")}Create the Changlong Flor Studio icon</button></div>
         <p class="help">To keep it on the Windows taskbar: open the Start menu, type Changlong Flor Studio, right-click it and choose <b>Pin to taskbar</b>. If you move the Changlong Flor Studio folder, create the icon again.</p>
         <h2 style="margin-top:28px">Close Changlong Flor Studio</h2><p class="help">Opened from the icon, Changlong Flor Studio runs quietly in the background. Close it here.</p>
         <div class="row" style="margin-top:12px"><button class="btn" data-act="quitapp">Close Changlong Flor Studio</button></div></section>`;
@@ -5985,11 +5985,11 @@ function drawClipDlg(full) {
           <span>${fmt(c.end - c.start)}${cr ? ` · ${esc(cr.name)}` : ""}${c.score ? ` · Score ${c.score}` : ""}</span>
           ${cp ? `<span class="ce3-camp cc${cp.color}"><i></i>${esc(cp.name)}</span>` : ""}</div>
           <button class="btn icon ghost sm" data-act="closedlg" aria-label="Close">${ic("x")}</button></div>
-        <div class="ce3-f"><label>Title <small id="cdsaved"></small><button type="button" class="btn sm ghost ce3-ai" data-act="writetext">${ic("bolt")}Write again with AI</button></label><input data-tx="title" maxlength="100" value="${esc(c.title)}" placeholder="What the post is called"></div>
+        <div class="ce3-f"><label>Title <small id="cdsaved"></small><button type="button" class="btn sm ghost ce3-ai" data-act="writetext">${ic("bolt")}Write again with AI</button></label><input data-tx="title" maxlength="100" value="${esc(c.title)}" placeholder="Clip title"></div>
         <div class="ce3-f"><label>Caption</label><textarea data-tx="description" rows="3" maxlength="2000" placeholder="Write a caption">${esc(c.description)}</textarea></div>
         <div class="ce3-f"><label>Hashtags</label><input data-tx="hashtags" value="${esc((c.hashtags || []).map(t => "#" + t).join(" "))}" placeholder="#ChanglongFlor #PVCFlooring"></div>
         ${["done", "error"].includes(c.status) ? `<div class="ce3-f"><label>Style</label><div class="ce3-tpl">${tplChip("cd_tpl", tplOf(c.template) ? c.template : "", {made: !tplOf(c.template)})}
-          <button class="btn sm primary" data-act="cdremake" hidden>${ic("scissors")}Make again</button></div>
+          <button class="btn sm primary" data-act="cdremake">${ic("scissors")}Render again</button></div><div class="ce3-f"><label>On-video heading</label><input id="clhook" maxlength="80" value="${esc(c.hook || "")}"><label>Trim (seconds from original video)</label><div class="row"><input id="clstart" type="number" min="0" step="0.1" value="${esc(c.start)}" aria-label="Start seconds"><input id="clend" type="number" min="0" step="0.1" value="${esc(c.end)}" aria-label="End seconds"></div></div>
           ${c.soft ? `<p class="hq-note">${ic("warn")}This video is low quality, so the zoomed-in part may look soft.</p>` : ""}</div>` : ""}
         <div class="ce3-line"></div>
         <div id="dposts" hidden></div><p class="ce2-note">Changlong Flor watermark is applied to newly rendered videos.</p>
@@ -6548,8 +6548,8 @@ document.addEventListener("click", async e => {
     if (a === "tour") return startTour();
     if (a === "whatsnew") return go("updates");
     if (a.startsWith("tpl") || a === "gotpls" || a === "cbopts" || a === "cbsave") return tplAct(a, d);
-    if (a === "cdremake") { const v = $("#cd_tpl")?.value; if (!v) return;
-      await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, {template: v}); toast("Making it again in this style. Posts wait for the new version.", "ok"); await tick(); return drawClipDlg(true); }
+    if (a === "cdremake") { const v = $("#cd_tpl")?.value; const start = Number($("#clstart")?.value), end = Number($("#clend")?.value); if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) return toast("Enter a valid trim range.", "bad");
+      await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, {...(v ? {template:v} : {}), start, end, hook:$("#clhook")?.value || ""}); toast("Making it again in this style. ", "ok"); await tick(); return drawClipDlg(true); }
     if (a === "settab") { e.preventDefault(); if (S.tplEdit?.dirty && !await ask("Leave without saving?", "Your changes to this style are lost.", "Leave", true)) return;
       S.tplEdit = null; S.stab = d.k; remember("settings", d.k); return drawSettings(); }
     if (a === "updseen") { try { localStorage.setItem("peakcut_updated_seen", S.status.updated?.version || ""); } catch {} return drawShell(); }
@@ -6683,7 +6683,7 @@ document.addEventListener("click", async e => {
     if (a === "cdupdate" || a === "cdcopy") {
       const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid), body = {};
       ["hook", "style", "layout", "start", "end"].forEach(k => body[k] = cdVal(c, k));
-      if (a === "cdupdate") { await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, body); toast("Updating the video. Posts wait for the new version.", "ok"); D.draft = {}; await tick(); return drawClipDlg(true); }
+      if (a === "cdupdate") { await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, body); toast("Updating the video. ", "ok"); D.draft = {}; await tick(); return drawClipDlg(true); }
       const r = await send(`/api/jobs/${D.jid}/clips/${D.cid}/copy`, body); D.draft = {}; await send(`/api/jobs/${D.jid}/clips/${D.cid}`, {draft: {}}, "PATCH");
       toast("Making a new clip. This one stays as it is.", "ok"); await tick(); if (r?.clip) { D.cid = r.clip; drawClipDlg(true); } return;
     }

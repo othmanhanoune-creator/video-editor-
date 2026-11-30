@@ -1,4 +1,4 @@
-# PeakCut: one image with the web server, the clip pipeline and ffmpeg.
+# Changlong Flor Studio: persistent video-processing service.
 FROM python:3.11-slim
 
 RUN apt-get update \
@@ -15,6 +15,7 @@ COPY web web
 
 ENV PEAKCUT_DATA=/data \
     PEAKCUT_HOST=0.0.0.0 \
+    PEAKCUT_ACCOUNTS=1 \
     PEAKCUT_PORT=8765 \
     PEAKCUT_TRUST_PROXY=1 \
     PYTHONUNBUFFERED=1

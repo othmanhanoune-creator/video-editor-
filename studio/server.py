@@ -87,6 +87,9 @@ def whats_new_page():
 @app.on_event("startup")
 def _startup():
     db.init()
+    if config.ACCOUNTS:
+        from . import provision
+        provision.bootstrap()
     if config.RELEASE_NOTICE:
         threading.Thread(target=_tell_release, daemon=True).start()
     for f in (config.TMP_DIR / "uploads").glob("*"):      # uploads cut short by a restart
@@ -123,7 +126,7 @@ class Gate:
             resp = RedirectResponse(redirect, 303, headers=no_keep) if redirect else JSONResponse({"detail": msg}, status, headers=no_keep)
             await resp(scope, receive, send)
 
-        if path.startswith(("/api/discover", "/api/campaigns", "/api/my-campaigns", "/api/creators", "/api/posts", "/api/preview", "/oauth/", "/api/update", "/api/accounts")) or (path == "/api/jobs" and method == "POST"):
+        if path.startswith(("/api/discover", "/api/campaigns", "/api/my-campaigns", "/api/creators", "/api/posts", "/api/preview", "/oauth/", "/api/update", "/api/accounts", "/api/live/", "/api/schedule", "/webhooks/meta/", "/auth/google/")) or (path == "/api/jobs" and method == "POST") or path in ("/api/auth/signup", "/signup"):
             return await deny(404, "Not available in internal production mode.")
         if method not in ("GET", "HEAD", "OPTIONS"):
             if not _from_here(req):
@@ -761,10 +764,10 @@ def status(request: Request):
     return {"user": auth.public(me_), "update": None, "updater": None,
             "updated": None, "accounts": config.ACCOUNTS, "disk_full": load.disk_full(), "no_ffmpeg": bool(_tools.missing()), "links": {"repo": config.REPO_URL, "follow": config.FOLLOW_URL}, "ai": usage.brief(), "unread": notices.unread(),
             "tour": False, "ask_rating": False,
-            "youtube": accounts.youtube_ready(), "connect": {p: accounts.can_connect(p) and (accounts.app_open(p) or bool(getattr(me_, "is_admin", False))) for p in accounts.PLATFORM_NAMES}, "open": {p: accounts.can_connect(p) and accounts.app_open(p) for p in accounts.PLATFORM_NAMES}, "max_upload_mb": config.MAX_UPLOAD_MB, "upload_part_mb": config.UPLOAD_PART_MB, "max_batch": config.MAX_ACTIVE_JOBS_PER_USER,
+            "youtube": False, "connect": {}, "open": {}, "max_upload_mb": config.MAX_UPLOAD_MB, "upload_part_mb": config.UPLOAD_PART_MB, "max_batch": config.MAX_ACTIVE_JOBS_PER_USER,
             "styles": {k: v["label"] for k, v in render.STYLES.items()}, "layouts": render.LAYOUTS, "speech": _speech_brief(),
             "cap_langs": brain.CAP_LANGS,
-            "waiting_posts": posting.waiting(), "posted_posts": posting.posted(), "release": config.RELEASE}
+            "waiting_posts": 0, "posted_posts": 0, "release": config.RELEASE}
 
 
 def _speech_brief() -> dict:
