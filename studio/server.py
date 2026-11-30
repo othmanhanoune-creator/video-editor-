@@ -125,9 +125,10 @@ class Gate:
         # Internal production accepts uploaded company footage, not social sources.
         disabled = ("/api/discover", "/api/campaigns", "/api/my-campaigns", "/api/creators",
                     "/api/live", "/api/posts", "/api/accounts", "/api/alerts", "/api/update",
-                    "/api/rating", "/oauth", "/webhooks/meta", "/api/channel-preview", "/api/preview")
+                    "/api/rating", "/oauth", "/webhooks/meta", "/api/channel-preview", "/api/preview", "/auth/google", "/sitemap.xml", "/api/overview")
         if (any(path == p or path.startswith(p + "/") for p in disabled)
                 or (path == "/api/jobs" and method == "POST")
+                or (path in ("/signup", "/api/auth/signup") and config.env("CHANGLONG_ALLOW_SIGNUP", "0") != "1")
                 or path.startswith("/brand/demo-")):
             return await deny(404, "Not available in the internal studio.")
         if method not in ("GET", "HEAD", "OPTIONS"):
@@ -449,9 +450,7 @@ def landing():
 
 @app.get("/robots.txt")
 def robots():
-    return Response("User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\nDisallow: /auth/\nDisallow: /reset\nDisallow: /media/\n"
-                    f"\nSitemap: {config.PUBLIC_URL}/sitemap.xml\n", media_type="text/plain",
-                    headers={"Cache-Control": "public, max-age=86400"})
+    return Response("User-agent: *\nDisallow: /\n", media_type="text/plain", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/sitemap.xml")
@@ -620,7 +619,8 @@ def favicon():
 @app.get("/api/public")
 def public_config():
     from . import mailer
-    return {"google": auth.google_ready(), "mail": mailer.ready(), "verify_email": config.VERIFY_EMAIL}
+    return {"google": False, "mail": mailer.ready(), "verify_email": config.VERIFY_EMAIL,
+            "signup": config.env("CHANGLONG_ALLOW_SIGNUP", "0") == "1"}
 
 
 def _signed_in(request: Request, user, first: bool, redirect=None):

@@ -751,7 +751,7 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
         fc = _filter(layout, fg_h, face).replace("[0:v]", "[0:v]" + crop, 1)
     fc += f"[v0]ass={name}.ass:fontsdir=f[v1]"
     # The internal edition uses the company mark on every newly rendered clip.
-    logo = {"path": str(config.ROOT / "web" / "brand" / "logo-email.png"), "pos": "tr", "size": "s"}
+    logo = {"path": str(config.ROOT / "web" / "brand" / "logo-email.png"), "pos": "tr", "size": "m"}
     if logo and Path(logo.get("path", "")).is_file():
         args, scale, at = _logo(logo, n)
         more += args

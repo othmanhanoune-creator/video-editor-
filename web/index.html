@@ -6,6 +6,9 @@
 <title>Changlong Flor Studio</title>
 <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
 <style>
+@font-face{font-family:"Poppins";src:url("/fonts/Poppins-ExtraBold.ttf") format("truetype");font-weight:800;font-display:swap}
+@font-face{font-family:"Anton";src:url("/fonts/Anton-Regular.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Archivo Black";src:url("/fonts/ArchivoBlack-Regular.ttf") format("truetype");font-display:swap}
 :root{
   --brand:#83CB91;--brand-press:#6CB77B;--brand-ink:#152C20;--brand-soft:#EEF5EF;--brand-line:#D2E7D6;--brand-deep:#286638;
   --frame:#172B22;--frame-2:#253B30;--frame-line:rgba(255,255,255,.08);--frame-text:#F2F6F2;--frame-dim:#A2B5A7;
@@ -3573,7 +3576,7 @@ function drawAdd(variant) {
     </div></div>`}</form>`;
   drawAtt(); hqNote();
 }
-const LAYOUT_SHORT = {blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", left:"Keep left", right:"Keep right", fit:"Black bars", split:"Split screen", gameplay:"Gameplay + facecam", podcast:"Podcast split"};
+const LAYOUT_SHORT = {blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", left:"Keep left", right:"Keep right", fit:"Black bars", split:"Split screen", gameplay:"Presenter + demonstration", podcast:"Podcast split"};
 /* The language spoken in the video picks which speech model writes the transcript. Languages other than English
    need their model downloaded once (Settings → Speech models). */
 const LANG_NATIVE = {ar:"العربية"};
@@ -5474,7 +5477,7 @@ const LAYOUT_PRESETS = [
   ["Keep right", {layout: "right", cam: null, cam_style: NO_CAM_LOOK}],
   ["Black bars", {layout: "fit", cam: null, cam_style: NO_CAM_LOOK}],
   ["Split screen", {layout: "split", cam: null, cam_style: NO_CAM_LOOK}],
-  ["Gameplay + facecam", {layout: "gameplay", cam: null, cam_style: NO_CAM_LOOK}],
+  ["Presenter + demonstration", {layout: "gameplay", cam: null, cam_style: NO_CAM_LOOK}],
 ];
 const same = (a, b) => Object.keys(b).every(k => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
 const CAM_AT = {top: {x: 0, y: 0, w: 100, h: 40}, bottom: {x: 0, y: 60, w: 100, h: 40}, corner: {x: 4, y: 4, w: 44, h: 17}};
@@ -5820,7 +5823,7 @@ const setTabs = () => [
                                           ["security", "Security", "lock", "Password and signing out"]]),
   ...(S.status.user?.is_admin ? [["speech", "Speech models", "chat", "The languages Changlong Flor Studio can hear"],
                                  ["storage", "Storage", "folder", "Where videos and clips are kept"]] : []),
-  ...(S.status.user?.is_admin && S.status.accounts === false ? [["app", "App", "plug", "Open Changlong Flor Studio from an icon"]] : [])];
+  ...(S.status.user?.is_admin && S.status.accounts === false ? [["app", "App", "plug", "Open the studio from a desktop icon"]] : [])];
 async function drawSettings() {
   const box = $("#sform"); if (!box) return;
   const tab = S.stab || setTabs()[0][0], me = S.status.user;

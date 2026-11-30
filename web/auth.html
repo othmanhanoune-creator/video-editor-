@@ -140,7 +140,7 @@ $("pwshow").addEventListener("click", () => {
   $("pwshow").setAttribute("aria-label", on ? "Hide password" : "Show password");
   p.focus();
 });
-$("swap").innerHTML = up ? 'Already have an account? <a href="/login">Sign in</a>' : 'New to Changlong Flor Studio? <a href="/signup">Create an account</a>';
+$("swap").innerHTML = up ? 'Already have an account? <a href="/login">Sign in</a>' : 'For access, contact your Changlong Flor administrator.';
 $("google").href = "/auth/google/start?next=" + encodeURIComponent(dest);
 const fail = m => { $("err").textContent = m; $("err").classList.add("on"); };
 const qs = new URLSearchParams(location.search);
@@ -150,7 +150,7 @@ if (qs.get("confirm")) fail("Confirm your email first. Sign in and we'll send yo
 if (qs.get("verified")) { const n = document.createElement("div"); n.className = "note"; n.textContent = "Email confirmed. Sign in to your workspace."; $("f").prepend(n); }
 const checkEmail = mail => { $("ckmail").textContent = mail || "your email"; $("formside").hidden = true; $("check").classList.add("on"); $("h").hidden = $("p").hidden = true; };
 fetch("/api/public").then(r => r.json()).then(p => {
-  if (p.google) { $("google").hidden = false; $("or").hidden = false; }
+  if (!up && p.signup) $("swap").innerHTML = 'Authorized staff: <a href="/signup">Create an account</a>';
 }).catch(() => {});
 $("f").addEventListener("submit", async e => {
   e.preventDefault(); $("err").classList.remove("on");
