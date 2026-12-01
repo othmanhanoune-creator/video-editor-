@@ -102,12 +102,11 @@ def _startup():
         from . import fetch_model
         threading.Thread(target=lambda: _quiet(fetch_model.ensure), daemon=True).start()
     jobs.start()
-    if config.env("CHANG_LONG_FREE_ONLY", "0") != "1":
-        live.start()
-        posting.start()
-        updates.note_version(used_before=any(config.USERS_DIR.glob("*/*")))
-        updates.start(idle=_nothing_running)
-        discover.warm_up()
+    live.start()
+    posting.start()
+    updates.note_version(used_before=any(config.USERS_DIR.glob("*/*")))
+    updates.start(idle=_nothing_running)   # looks for a newer PeakCut every minute, in the background
+    discover.warm_up()
 
 
 # ================================================================ the gate: who is asking, and are they allowed
