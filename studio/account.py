@@ -105,7 +105,9 @@ def clip_title_name(clip: dict, fallback: str = "clip") -> str:
     """The file name a downloaded clip should have, without the extension: its title, or its hook, made safe to save.
     A clip with neither keeps `fallback` (its id), so a name is never empty."""
     text = clip.get("title") or clip.get("hook") or fallback
-    return "".join(ch if ch.isalnum() or ch in " -_" else "" for ch in text)[:60].strip() or fallback
+    name = "".join(ch if ch.isalnum() or ch in " -_" else "" for ch in text)[:60].strip() or fallback
+    lang = clip.get("cap_lang")
+    return name + "_" + lang if clip.get("language_source") and isinstance(lang, str) and lang.isalpha() else name
 
 
 def zip_clips(clip_ids: list, limit_gb: float = 4.0) -> Path:
