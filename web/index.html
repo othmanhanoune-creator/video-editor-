@@ -5981,7 +5981,7 @@ const clipLangLabel = code => CLIP_LANGUAGES.find(([k]) => k === code)?.[1] || c
 function musicPanel(c) {
   const m = c.music || {track:"",volume:15,voice:100,duck:true,fade:true};
   return `<div class="ce3-f clip-music"><label>Background music</label><p class="sub">Choose a soundtrack from your reusable library, or upload commercially licensed music.</p>
-    <select id="cm_track" data-current="${esc(m.track || "")}" aria-label="Music track"><option value="">No music</option></select>
+    <select id="cm_track" data-current="${esc(m.track || "")}" aria-label="Music track" disabled><option value="">Loading library…</option></select>
     <audio id="cm_preview" controls preload="none" hidden style="width:100%;height:38px"></audio>
     <button type="button" class="btn sm" data-act="musicupload">${ic("up")}Upload music</button>
     <input id="cm_upload" type="file" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac" hidden>
@@ -5989,7 +5989,7 @@ function musicPanel(c) {
     <label class="cm-range">Original audio <output id="cm_voice_label">${m.voice ?? 100}%</output></label><input id="cm_voice" type="range" min="0" max="100" value="${m.voice ?? 100}" aria-label="Original audio volume">
     <label class="clip-lang-choice"><input id="cm_duck" type="checkbox" ${m.duck !== false ? "checked" : ""}>Lower music during louder speech/audio</label>
     <label class="clip-lang-choice"><input id="cm_fade" type="checkbox" ${m.fade !== false ? "checked" : ""}>Fade music in and out</label>
-    <button type="button" class="btn primary" data-act="musicapply">Apply music and render</button>
+    <button type="button" class="btn primary" data-act="musicapply" disabled>Apply music and render</button>
     <p class="sub">New language versions inherit the saved music settings. Existing versions can be edited separately.</p></div>`;
 }
 function musicSettings() {
@@ -6009,6 +6009,8 @@ async function loadMusic(preferred) {
     if ($("#cm_track")!==sel) return;
     sel.innerHTML='<option value="">No music</option>'+r.tracks.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.category === "custom" ? " · Uploaded" : ""}</option>`).join("");
     sel.value=chosen;
+    sel.disabled=false;
+    const apply=$("#clipdlg [data-act=musicapply]"); if(apply) apply.disabled=false;
     musicPreview();
   } catch(e) { if($("#cm_track")===sel) toast("Music library unavailable: "+e.message,"bad"); }
 }
@@ -6045,6 +6047,7 @@ function clipLanguagePanel(j,c) {
 function drawClipDlg(full) {
   const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid), dlg = $("#clipdlg");
   if (!c) { if (dlg.open) dlg.close(); return; }
+  if (!full && ["done","error"].includes(c.status) && !$("#cm_track")) return drawClipDlg(true);
   const m = `/media/${j.id}/`, sig = c.status + c.version;
   const stage = c.status === "done" ? `<div class="vp"><video src="${m}${esc(c.file)}?v=${c.version}" poster="${m}${esc(c.cover)}?v=${c.version}" autoplay playsinline></video>
       <button type="button" class="vp-big" aria-label="Play">${VP.play}</button>
