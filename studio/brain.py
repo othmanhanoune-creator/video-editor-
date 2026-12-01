@@ -1049,8 +1049,12 @@ def _spread(text: str, s: float, e: float) -> list:
 # (in this order on the page). "rom": Hinglish, Urdu or Hindi in Roman letters with English mixed in, the way people
 # type it; "ur" and "hi": Urdu in its own (Nastaliq) script and Hindi in Devanagari.
 CAP_LANGS = {"rom": "Hinglish (Roman Urdu / Hindi)", "en": "English", "ur": "Urdu", "hi": "Hindi", "es": "Spanish",
-             "pt": "Portuguese", "fr": "French", "de": "German", "it": "Italian", "id": "Indonesian", "tr": "Turkish"}
-SCRIPT_NOTE = {"rom": " Write it in Roman letters, the way people type Urdu or Hindi in chats (Hinglish), English words "
+             "pt": "Portuguese", "fr": "French", "de": "German", "it": "Italian", "id": "Indonesian", "tr": "Turkish",
+             "ja": "Japanese", "ko": "Korean", "ar": "Arabic"}
+SCRIPT_NOTE = {"ja": " Use natural Japanese in kanji and kana, not romaji. Break long phrases into short readable caption segments.",
+               "ko": " Use natural Korean in Hangul, not romanized Korean.",
+               "ar": " Use clear Modern Standard Arabic in Arabic script, not transliteration. Preserve right-to-left reading order.",
+               "rom": " Write it in Roman letters, the way people type Urdu or Hindi in chats (Hinglish), English words "
                       "they mix in staying English; never in Urdu or Devanagari script.",
                "ur": " Write it in Urdu script (as Urdu is written, right to left), never in Roman letters.",
                "hi": " Write it in Hindi, in Devanagari script, never in Roman letters."}
@@ -1076,12 +1080,14 @@ TRANSLATE_SCHEMA = {"type": "OBJECT", "properties": {"lines": {"type": "ARRAY", 
                     "required": ["lines"]}
 
 
-def _spread_by_length(text: str, s: float, e: float) -> list:
+def _spread_by_length(text: str, s: float, e: float, lang: str = "") -> list:
     """A translated line's words over the time its original line was said, each word's share by its length."""
     parts = text.split()
+    if lang == "ja":
+        parts = [p[i:i+20] for p in parts for i in range(0, len(p), 20)]
     if not parts:
         return []
-    span, total, at = max(e - s, 0.15 * len(parts)), sum(len(x) + 1 for x in parts), s
+    span, total, at = max(0.01, e - s), sum(len(x) + 1 for x in parts), s
     out = []
     for x in parts:
         step = span * (len(x) + 1) / total
@@ -1104,11 +1110,11 @@ def translate_captions(words: list, lang: str, title: str = "", hook: str = "") 
                               lines="\n".join(f"{i}: {_safe(l['text'], 400)}" for i, l in enumerate(lines)))
     out, _m, _u = ask_ai(prompt, TRANSLATE_SCHEMA, purpose="Caption translation", temperature=0.2)
     got = out.get("lines") if isinstance(out, dict) else None
-    if not isinstance(got, list) or len(got) != len(lines):
+    if not isinstance(got, list) or len(got) != len(lines) or any(not isinstance(t, str) or not t.strip() for t in got):
         raise RuntimeError("The AI's translation did not match the lines.")
     done = []
     for l, t in zip(lines, got):
-        done += _spread_by_length(_CTRL.sub(" ", str(t or "")).strip()[:400], l["s"], l["e"])
+        done += _spread_by_length(_CTRL.sub(" ", str(t or "")).strip()[:400], l["s"], l["e"], lang)
     new_hook = hook_text(out.get("hook")) if isinstance(out.get("hook"), str) else ""
     return (done or words), (new_hook if hook and 2 <= len(new_hook.split()) <= 10 else hook)
 
