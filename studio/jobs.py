@@ -478,11 +478,27 @@ def copy_clip(jid, cid, changes: dict):
     """A new clip from this one, with the changes: the original and where it was posted stay as they are."""
     job = _jobs[jid]
     clip = next(c for c in job["clips"] if c["id"] == cid)
-    n = 2
-    while any(c["id"] == f"{cid}-{n}" for c in job["clips"]):
-        n += 1
+    language = changes.get("cap_lang")
+    if language is not None and (not isinstance(language, str) or language not in brain.CAP_LANGS):
+        raise ValueError("Choose a supported caption language.")
+    root = clip.get("language_source") or cid
+    if language:
+        stem = f"{root[:44]}-{language}"
+        new_id, n = stem, 2
+        while any(c["id"] == new_id for c in job["clips"]):
+            new_id = f"{stem}-{n}"
+            n += 1
+    else:
+        n = 2
+        while any(c["id"] == f"{cid}-{n}" for c in job["clips"]):
+            n += 1
+        new_id = f"{cid}-{n}"
     new = {k: v for k, v in clip.items() if k not in ("posts", "file", "cover", "made_at")}
-    new.update(id=f"{cid}-{n}", status="queued", error=None, asked=True)   # its version carries on: no second listen, no auto-post
+    if language:
+        new.update(language_source=root, cap_lang=language, captions=True)
+        new.pop("trans_words", None)
+        new.pop("trans_for", None)
+    new.update(id=new_id, status="queued", error=None, asked=True)   # its version carries on: no second listen, no auto-post
     job["clips"].insert(job["clips"].index(clip) + 1, new)
     save(job)
     try:
@@ -552,6 +568,15 @@ def request_render(jid, cid, changes: dict):
     elif "style" in changes or "layout" in changes:  # the old caption style and layout choices
         new.pop("look", None)
         new["template"] = ""
+    if "cap_lang" in changes:
+        lang = changes["cap_lang"]
+        if not isinstance(lang, str) or lang not in brain.CAP_LANGS:
+            raise ValueError("Choose a supported caption language.")
+        new["cap_lang"] = lang
+    if new.get("language_source") and new.get("cap_lang"):
+        new["captions"] = True
+        if isinstance(new.get("look"), dict):
+            new["look"] = {**new["look"], "cap": {**(new["look"].get("cap") or {}), "show": True}}
     if "hashtags" in changes:
         new["hashtags"] = _tags(changes["hashtags"])
     if new.get("style") not in render.STYLES:
@@ -810,11 +835,26 @@ def render_one(job, clip, words):
         # the language picked for the captions (a recording: the streamer's, as it is now): translated by meaning,
         # each line on the moment its original line is said. Done once per span and language.
         who0 = creators.get(job["creator"]) if job.get("creator") else None
-        tl = ((who0 or {}).get("cap_lang") if job.get("kind") == "live" else (job.get("options") or {}).get("cap_lang")) or ""
+        explicit_language = bool(clip.get("language_source") and clip.get("cap_lang"))
+        tl = clip.get("cap_lang") or ((who0 or {}).get("cap_lang") if job.get("kind") == "live" else (job.get("options") or {}).get("cap_lang")) or ""
         spoken = ((heard or {}).get("lang") or job.get("lang") or "").split("-")[0]
         # Hindi or Urdu speech already comes out in Roman letters (Hinglish): nothing to do for Hinglish, and the
         # words are written again in their own script for Urdu or Hindi
-        if tl and raw and not (tl == "rom" and spoken in ("hi", "ur")) and (spoken != tl or tl in ("hi", "ur")):
+        if explicit_language:
+            # Use the source transcript, never the previously translated language.
+            source_words = [w for w in words if clip["start"] - 0.3 <= w["s"] < clip["end"]] or raw
+            if not source_words:
+                raise RuntimeError("No spoken transcript is available for this clip. Keep the original video and generate captions first.")
+            tkey = span + ["language-version-v1", tl]
+            if clip.get("trans_for") == tkey and clip.get("trans_words"):
+                raw = clip["trans_words"]
+            else:
+                usage.set_context(job.get("creator"), job.get("title") or "")
+                raw, _ = brain.translate_captions(source_words, tl, job.get("title") or "", "")
+                if not raw:
+                    raise RuntimeError("The caption translation was empty.")
+                clip.update(trans_words=raw, trans_for=tkey)
+        elif tl and raw and not (tl == "rom" and spoken in ("hi", "ur")) and (spoken != tl or tl in ("hi", "ur", "ar", "ja", "ko")):
             tkey = span + [tl]
             if clip.get("trans_for") == tkey and clip.get("trans_words"):
                 raw = clip["trans_words"]
@@ -827,9 +867,13 @@ def render_one(job, clip, words):
                     pass
         # the last word on it: whatever was said, nothing is drawn in Hindi or Urdu script
         # (Urdu or Hindi asked for in their own script: drawn in it; any other language: never Hindi or Urdu script)
-        script = tl if tl in ("hi", "ur") and raw and clip.get("trans_for") == span + [tl] else ""
+        script = tl if tl in ("hi", "ur", "ar", "ja", "ko") and raw and (explicit_language or clip.get("trans_for") == span + [tl]) else ""
         local.update(script=script, cap_lang=tl)
         near = [dict(w, s=w["s"] - off, e=w["e"] - off) for w in (raw if script or not raw else roman.words(raw))]
+        if explicit_language:
+            local["captions"] = True
+            if isinstance(local.get("look"), dict):
+                local["look"] = {**local["look"], "cap": {**(local["look"].get("cap") or {}), "show": True}}
         who = creators.get(job["creator"]) if job.get("creator") else None
         if who or job.get("campaign"):   # its campaign's hashtags first, the campaign's logo and small text on the video
             clip["hashtags"] = creators.with_tags(who, clip.get("hashtags"), job.get("campaign"))
