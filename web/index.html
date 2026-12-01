@@ -2244,6 +2244,7 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
 .side-head .studio-wordmark{height:36px;display:flex;flex-direction:column;justify-content:center;font-weight:650;font-size:18px;line-height:1;letter-spacing:-.6px;color:var(--frame-text);white-space:nowrap}.side-head .studio-wordmark small{font-size:9px;letter-spacing:2.3px;margin-top:5px;color:var(--frame-dim)}.side-head .studio-compact{width:0}.app.mini .studio-wordmark{display:none}.vb{background:var(--brand-soft);color:var(--brand-deep)}.vb b{color:var(--brand-ink)}
 .side-head .studio-brand{display:flex;align-items:center;gap:8px;width:auto;height:36px;min-width:0}.side-head .studio-logo{width:42px;height:36px;object-fit:contain;flex:none}.side-head .studio-brand .studio-wordmark{font-size:15px;letter-spacing:-.5px}.side-head .studio-icon{object-fit:contain}.app.mini .studio-brand{display:none}
 .clip-language{display:grid;gap:8px}.clip-language .sub{margin:0}.clip-lang-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.clip-lang-choice{display:flex!important;align-items:center;gap:7px;padding:8px;border:1px solid var(--line-2);border-radius:8px;background:var(--muted);font-size:12px!important;font-weight:500!important;cursor:pointer;min-width:0}.clip-lang-choice input{width:14px!important;height:14px!important;flex:none;accent-color:var(--brand-deep);margin:0!important}.clip-lang-choice span{flex:1;min-width:0;overflow-wrap:anywhere}.clip-lang-choice small{font-size:10px;color:var(--dim)}.clip-lang-list{display:grid;gap:5px}.clip-lang-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:12px}.clip-lang-row span{flex:1}.clip-lang-row small{color:var(--dim)}
+.clip-music{display:grid;gap:8px;margin-bottom:16px}.clip-music .sub{margin:0}.clip-music select{width:100%;min-height:36px;border:1px solid var(--line-2);border-radius:8px;background:#fff;padding:5px 8px;font-size:13px}.clip-music .cm-range{display:flex;align-items:center;justify-content:space-between}.clip-music .cm-range output{color:var(--dim);font-size:12px}.clip-music input[type=range]{width:100%;accent-color:var(--brand-deep)}.clip-music .clip-lang-choice{font-size:12px!important}.clip-music audio{max-width:100%}
 </style>
 </head>
 <body>
@@ -5977,6 +5978,58 @@ async function saveSettings() { const d = {}; $$("#sform [data-s]").forEach(i =>
 function openClip(jid, cid) { D.jid = jid; D.cid = cid; D.sig = ""; drawClipDlg(true); $("#clipdlg").showModal(); }
 const CLIP_LANGUAGES = [["en","English"],["ja","日本語 · Japanese"],["ko","한국어 · Korean"],["es","Español · Spanish"],["pt","Português · Portuguese"],["fr","Français · French"],["ar","العربية · Arabic"],["de","Deutsch · German"]];
 const clipLangLabel = code => CLIP_LANGUAGES.find(([k]) => k === code)?.[1] || code || "Original";
+function musicPanel(c) {
+  const m = c.music || {track:"",volume:15,voice:100,duck:true,fade:true};
+  return `<div class="ce3-f clip-music"><label>Background music</label><p class="sub">Choose a soundtrack from your reusable library, or upload commercially licensed music.</p>
+    <select id="cm_track" data-current="${esc(m.track || "")}" aria-label="Music track"><option value="">No music</option></select>
+    <audio id="cm_preview" controls preload="none" hidden style="width:100%;height:38px"></audio>
+    <button type="button" class="btn sm" data-act="musicupload">${ic("up")}Upload music</button>
+    <input id="cm_upload" type="file" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac" hidden>
+    <label class="cm-range">Music volume <output id="cm_vol_label">${m.volume ?? 15}%</output></label><input id="cm_volume" type="range" min="0" max="100" value="${m.volume ?? 15}" aria-label="Music volume">
+    <label class="cm-range">Original audio <output id="cm_voice_label">${m.voice ?? 100}%</output></label><input id="cm_voice" type="range" min="0" max="100" value="${m.voice ?? 100}" aria-label="Original audio volume">
+    <label class="clip-lang-choice"><input id="cm_duck" type="checkbox" ${m.duck !== false ? "checked" : ""}>Lower music during louder speech/audio</label>
+    <label class="clip-lang-choice"><input id="cm_fade" type="checkbox" ${m.fade !== false ? "checked" : ""}>Fade music in and out</label>
+    <button type="button" class="btn primary" data-act="musicapply">Apply music and render</button>
+    <p class="sub">New language versions inherit the saved music settings. Existing versions can be edited separately.</p></div>`;
+}
+function musicSettings() {
+  return {track:$("#cm_track")?.value || "",volume:Number($("#cm_volume")?.value ?? 15),voice:Number($("#cm_voice")?.value ?? 100),duck:!!$("#cm_duck")?.checked,fade:!!$("#cm_fade")?.checked};
+}
+function musicPreview() {
+  const sel=$("#cm_track"), p=$("#cm_preview"); if (!sel || !p) return;
+  p.pause(); p.hidden=!sel.value;
+  if (sel.value) p.src="/api/music/"+encodeURIComponent(sel.value)+"/audio";
+  else {p.removeAttribute("src");p.load();}
+}
+async function loadMusic(preferred) {
+  const sel=$("#cm_track"); if (!sel) return;
+  const chosen=preferred ?? sel.dataset.current ?? "";
+  try {
+    const r=await api("/api/music");
+    if ($("#cm_track")!==sel) return;
+    sel.innerHTML='<option value="">No music</option>'+r.tracks.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.category === "custom" ? " · Uploaded" : ""}</option>`).join("");
+    sel.value=chosen;
+    musicPreview();
+  } catch(e) { if($("#cm_track")===sel) toast("Music library unavailable: "+e.message,"bad"); }
+}
+document.addEventListener("input",e=>{
+  if(e.target.id==="cm_volume") $("#cm_vol_label").textContent=e.target.value+"%";
+  if(e.target.id==="cm_voice") $("#cm_voice_label").textContent=e.target.value+"%";
+});
+document.addEventListener("change",async e=>{
+  if(e.target.id==="cm_track") musicPreview();
+  if(e.target.id!=="cm_upload" || !e.target.files.length) return;
+  const input=e.target, file=input.files[0]; input.value="";
+  if(file.size>30*1024*1024) return toast("Music files must be at most 30 MB.","bad");
+  if(!window.confirm("Do you have permission to use this music commercially?")) return;
+  const fd=new FormData(); fd.append("file",file); fd.append("licensed","yes");
+  const jid=D.jid,cid=D.cid;
+  try {
+    const t=await api("/api/music",{method:"POST",body:fd});
+    toast("Music added to your library.","ok");
+    if(D.jid===jid && D.cid===cid) await loadMusic(t.id);
+  } catch(err) {toast(err.message,"bad");}
+});
 function clipLanguagePanel(j,c) {
   const root = c.language_source || c.id;
   const versions = j.clips.filter(x => x.language_source === root);
@@ -6026,12 +6079,14 @@ function drawClipDlg(full) {
           <button class="btn sm primary" data-act="cdremake" hidden>${ic("scissors")}Make again</button></div>
           ${c.soft ? `<p class="hq-note">${ic("warn")}This video is low quality, so the zoomed-in part may look soft.</p>` : ""}</div>` : ""}
         <div class="ce3-line"></div>
+        ${["done","error"].includes(c.status) ? musicPanel(c) : ""}
         ${c.status === "done" ? clipLanguagePanel(j,c) : ""}
         <div id="dposts" hidden></div>
         <div class="ce-foot">${c.status === "done" ? `<a class="btn sm ghost" href="${m}${esc(c.file)}?download=1">${ic("down")}Download</a>` : ""}<span class="grow"></span>
           <button class="btn sm ghost" data-act="delclip" data-j="${j.id}" data-c="${esc(c.id)}">${ic("trash")}Delete</button></div>
       </div></div>`;
     cdCal(); schTp(); cdLabel(); vpWire();
+    if ($("#cm_track")) loadMusic();
   } else if (D.sig !== sig) { $("#stage").innerHTML = stage; vpWire(); }
   D.sig = sig;
   put($("#dposts"), "");
@@ -6592,6 +6647,20 @@ document.addEventListener("click", async e => {
     if (a === "tour") return startTour();
     if (a === "whatsnew") return go("updates");
     if (a.startsWith("tpl") || a === "gotpls" || a === "cbopts" || a === "cbsave") return tplAct(a, d);
+    if (a === "musicupload") { $("#cm_upload")?.click(); return; }
+    if (a === "musicapply") {
+      const jid=D.jid,cid=D.cid, settings=musicSettings();
+      b.disabled=true;
+      try {
+        const updated=await send(`/api/jobs/${encodeURIComponent(jid)}/clips/${encodeURIComponent(cid)}/render`,{music:settings});
+        const i=S.jobs.findIndex(j=>j.id===jid);
+        if(i>=0) S.jobs[i]=updated;
+        toast("Music settings saved. Rendering clip again.","ok");
+        if(D.jid===jid && D.cid===cid && $("#clipdlg").open) drawClipDlg(true);
+        await tick();
+      } finally {b.disabled=false;}
+      return;
+    }
     if (a === "cliplanguages") {
       const langs = $$("#clipdlg [data-clang]:checked").map(x => x.dataset.clang);
       if (!langs.length) return toast("Select at least one caption language.");
