@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import threading
 import time
 import traceback
@@ -1271,7 +1272,7 @@ def music_upload(file: UploadFile = File(...), licensed: str = Form("")):
         return music.add_upload(file.file, file.filename)
     except ValueError as e:
         raise HTTPException(400, str(e))
-    except TimeoutError:
+    except subprocess.TimeoutExpired:
         raise HTTPException(400, "Audio decoding timed out.")
 
 
