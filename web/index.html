@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChanglongFlor Studio</title>
-<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@300&family=Archivo+Black&family=Anton&family=Poppins:wght@800&display=swap" rel="stylesheet">
@@ -2685,7 +2685,7 @@ function openAcct() {
   const u = S.status.user;
   const on = S.status.accounts !== false;
   p.innerHTML = `${on ? `<div class="who2"><b>${esc(u.name)}</b><span>${esc(u.email)}</span></div>` : ""}
-    <button data-act="go" data-v="usage">${ic("bolt")}AI</button><button data-act="tour">${ic("play")}Take the tour</button>${S.status.links?.follow ? `<button data-act="feedback">${ic("chat")}Send feedback</button>` : ""}
+    <button data-act="go" data-v="usage">${ic("bolt")}AI</button>
     ${on ? `<button class="danger" data-act="logout">${ic("signout")}Sign out</button>` : ""}`;
   openPop(p, $("[data-act=acctmenu]"));
 }
@@ -2812,7 +2812,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
   put($("#foot"), (st.user ? nav("styles", ic("sliders"), "Styles") + nav("settings", ic("cog"), "Settings") : "") + (k ? `<button class="ai-card ${S.view === "usage" ? "on" : ""}" data-act="go" data-v="usage" title="${k.ready ? `AI: ${esc(k.provider || "ready")}, ${k.today_calls || 0} calls today` : "The AI is not set up"}">
       <span class="ai-ic">${ic("bolt")}</span><span class="ai-tx"><small>AI</small><b>${k.ready ? esc(k.provider || "Ready") : "Not set up"}</b></span>${k.ready ? `<span class="ai-n">${(k.today_calls || 0).toLocaleString()} today</span>` : ""}</button>` : "") +
     (S.status.user ? `<div class="me"><button class="me-btn" data-act="acctmenu" aria-haspopup="menu" aria-expanded="false">${meAvatar(S.status.user)}
-      <span class="who">${S.status.accounts === false ? `<b>More</b><span>AI, tour, updates</span>` : `<b>${esc(S.status.user.name)}</b><span>${esc(S.status.user.email)}</span>`}</span></button>
+      <span class="who">${S.status.accounts === false ? `<b>More</b><span>AI and settings</span>` : `<b>${esc(S.status.user.name)}</b><span>${esc(S.status.user.email)}</span>`}</span></button>
       <button class="icon-btn bell" data-act="bell" title="Notifications" aria-label="Notifications${S.status.unread ? `, ${S.status.unread} new` : ""}" aria-haspopup="dialog">${ic("bell")}${S.status.unread ? `<span class="dotn">${S.status.unread > 9 ? "9+" : S.status.unread}</span>` : ""}</button></div>` : ""));
   const c = creator();
   const recording = S.creators.filter(x => x.live_job).length;
@@ -2823,7 +2823,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
   if (S.view === "schedule") sub = "When your clips go out.";
   if (S.view === "overview") sub = "Company video production";
   if (S.view === "library") sub = "Every video in one place.";
-  if (S.view === "settings") sub = (S.status.accounts === false ? "Your AI key, apps and storage." : "Profile, security, apps and AI.");
+  if (S.view === "settings") sub = (S.status.accounts === false ? "Your AI key and storage." : "Profile, security and AI.");
   if (S.view === "styles") sub = "How your clips look.";
   let pic = "", subHtml = null, tabs = "";
   if (S.view === "discover") {
@@ -3165,7 +3165,7 @@ function dzPlay(k) {
 
 function myStreamers() {
   const cs = [...S.creators].sort((a, b) => (!!b.live_job - !!a.live_job) || (liveOn(b).length - liveOn(a).length) || a.name.localeCompare(b.name));
-  if (!cs.length) return `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>No streamers yet</b>Find one and ChanglongFlor Studio clips them every time they go live.
+  if (!cs.length) return `<div class="empty"><b>No streamers yet</b>Find one and ChanglongFlor Studio clips them every time they go live.
     <button class="btn primary" style="margin-top:12px" data-act="go" data-v="discover" data-t="find">${ic("search")}Find streamers</button></div>`;
   const n = cs.length;
   return `<div class="mc-top"><b>${n} streamer${n === 1 ? "" : "s"}</b><button class="btn sm" data-act="newcreator">${ic("plus")}Add by link</button></div>
@@ -3371,7 +3371,7 @@ function campPage(e, u) {
 }
 function cpgVideos(e) {      // every video and recording made for this campaign, newest first, with its clips
   const js = S.jobs.filter(j => j.campaign === e.key);
-  if (!js.length) return `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>No videos yet</b>Pick this campaign for a streamer, or when you add a video. Its videos show here.</div>`;
+  if (!js.length) return `<div class="empty"><b>No videos yet</b>Pick this campaign for a streamer, or when you add a video. Its videos show here.</div>`;
   return js.map(j => {
     const cr = S.creators.find(x => x.id === j.creator), clips = j.clips.filter(c => c.status !== "dropped");
     return `<section class="cpg-job"><div class="cpg-jh"><b>${esc(j.title || j.source?.name || "Video")}</b><span>${cr ? esc(cr.name) + " · " : ""}${clips.length} clip${clips.length === 1 ? "" : "s"}${j.status === "live" ? " · recording" : ["queued", "running"].includes(j.status) ? " · working" : ""}</span></div>
@@ -3406,7 +3406,7 @@ function drawCampView() {
             <td data-l="Videos" class="num">${u.videos}</td><td data-l="Clips" class="num">${u.clips}</td><td data-l="Posted" class="num">${u.posted}</td>
             <td data-l="Status">${e.ready === false ? `<span class="cmp-need">Needs setup</span>` : `<span class="mc-ok">${ic("check")}Ready</span>`}</td>
             <td class="mc-go">${ic("arrowr")}</td></tr>`; }).join("")}</table></div></div>`
-        : `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>No campaigns yet</b>Find one that pays per view, add it, and set it up once.
+        : `<div class="empty"><b>No campaigns yet</b>Find one that pays per view, add it, and set it up once.
             <button class="btn primary" style="margin-top:12px" data-act="go" data-v="campaigns" data-t="find">${ic("search")}Find campaigns</button></div>`}`;
     return;
   }
@@ -4233,7 +4233,7 @@ function drawJobs() {
     list = list.filter(j => j.status !== "live"); }
   if (!list.length) {
     root.querySelectorAll("section").forEach(e => e.remove());
-    if (!$(".empty", root)) root.innerHTML = `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>${cid ? "No clips for this streamer yet" : "No videos yet"}</b>${cid ? "Start recording their stream, or paste a link to one of their videos above." : "Upload a company video above and the studio will turn the best moments into clips."}</div>`;
+    if (!$(".empty", root)) root.innerHTML = `<div class="empty"><b>${cid ? "No clips for this streamer yet" : "No videos yet"}</b>${cid ? "Start recording their stream, or paste a link to one of their videos above." : "Upload a company video above and the studio will turn the best moments into clips."}</div>`;
     return;
   }
   $(".empty", root)?.remove();
@@ -4656,7 +4656,7 @@ async function saveCreator(quiet) {
 function drawLog() {
   const c = creator();
   put($("#clog"), c && c.log.length ? `<div class="card"><div class="log">${c.log.map(l => `<div><time>${when(l.t)}</time><span>${esc(l.msg)}</span></div>`).join("")}</div></div>`
-    : `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>Nothing has happened yet</b>Recordings, clips and posts for this streamer will be listed here.</div>`);
+    : `<div class="empty"><b>Nothing has happened yet</b>Recordings, clips and posts for this streamer will be listed here.</div>`);
 }
 
 /* ============================================================ overview */
@@ -4784,7 +4784,7 @@ function drawSchedule() {
         <button class="btn sm ${d.paused ? "primary" : ""}" data-act="schpause">${ic(d.paused ? "play" : "pause")}${d.paused ? "Resume" : "Pause"}</button></div></div>`;
   const note = d.paused ? `<div class="sch-note">${ic("pause")}<span>Posting is paused. Nothing goes out until you resume, except posts you send with Post now.</span></div>` : "";
   if (!accs.length && !(d.posts || []).length) {
-    return put(box, `<div class="sch-wrap">${tools}<div class="empty"><img src="/brand/favicon.svg" alt=""><b>Connect an account to start scheduling</b>Connect YouTube, Instagram or TikTok, then plan your clips here.
+    return put(box, `<div class="sch-wrap">${tools}<div class="empty"><b>Connect an account to start scheduling</b>Connect YouTube, Instagram or TikTok, then plan your clips here.
       <button class="btn primary" style="margin-top:12px" data-act="go" data-v="settings" data-t="apps">${ic("plug")}Connect accounts</button></div></div>`);
   }
   const today = schKey(Date.now()), by = {}, plats = [...new Set(accs.map(a => a.platform))], cnt = {};
@@ -4836,7 +4836,7 @@ function schAddOpen(t, hh) {
   S.schAdd = {t: +t, j: "", c: "", h: hh != null ? +hh : today ? soon.getHours() : 18, m: hh != null ? 0 : today ? soon.getMinutes() : 0, f: {q: "", cr: "", job: "", camp: "", sort: "new"}};
   const head = `<div class="sch-ah"><h2>Add a video</h2><span>${esc(day.toLocaleDateString([], {weekday: "long", day: "numeric", month: "long"}))}</span></div>`;
   if (!clips.length) {
-    d.innerHTML = `<form method="dialog" class="dlg sch-add one">${head}<div class="empty sch-noclip"><img src="/brand/favicon.svg" alt=""><b>No videos to schedule yet</b>Make clips from a video or a live stream first. Finished clips show up here to pick from.
+    d.innerHTML = `<form method="dialog" class="dlg sch-add one">${head}<div class="empty sch-noclip"><b>No videos to schedule yet</b>Make clips from a video or a live stream first. Finished clips show up here to pick from.
       <button type="button" class="btn primary" style="margin-top:12px" data-act="schnoclip">${ic("plus")}Make clips</button></div>
       <div class="dlg-foot"><button class="btn" value="no">Close</button></div></form>`;
     return d.open || d.showModal();
@@ -6117,11 +6117,8 @@ $("#clipdlg").addEventListener("click", e => { if (e.target === e.currentTarget)
 
 /* ============================================================ render + polling */
 function render() {
-  drawShell(); drawJobs(); drawStream(); drawSelBar();
+  drawShell(); drawJobs(); drawSelBar();
   if (S.view === "overview") drawOverview();
-  if (S.view === "discover") drawDiscover();
-  if (S.view === "overview") drawHomeLive();
-  if ($("#clog")) drawLog();
   if (D.jid) drawClipDlg(false);
 }
 async function tick() {
@@ -6792,7 +6789,7 @@ $("#main").addEventListener("scroll", () => $(".topbar").classList.toggle("stuck
   await tick();
   { const [v, tab] = location.pathname.startsWith("/app/") ? fromPath(location.pathname) : ["overview", "clips"]; go(v, tab, true); remember(S.view, S.ctab, "replace"); }
   try {  // a link pasted on the home page before signing up
-    const link = sessionStorage.getItem("peakcut_link");
+    const link = null; // company files only; legacy landing links are ignored
     if (link) { sessionStorage.removeItem("peakcut_link"); go("overview"); $("#url").value = link; onLink($("#url")); $("#url").focus(); toast("Your link is ready. Press Make clips.", "ok"); }
   } catch {}
   loop();
