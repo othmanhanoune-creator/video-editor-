@@ -5981,7 +5981,7 @@ const clipLangLabel = code => CLIP_LANGUAGES.find(([k]) => k === code)?.[1] || c
 function musicPanel(c) {
   const m = c.music || {track:"",volume:15,voice:100,duck:true,fade:true};
   return `<div class="ce3-f clip-music"><label>Background music</label><p class="sub">Choose a soundtrack from your reusable library, or upload commercially licensed music.</p>
-    <select id="cm_track" data-current="${esc(m.track || "")}" aria-label="Music track" disabled><option value="">Loading library…</option></select>
+    <input id="cm_search" type="search" placeholder="Search title, artist or category" aria-label="Search music library"><select id="cm_track" data-current="${esc(m.track || "")}" aria-label="Music track" disabled><option value="">Loading library…</option></select><p id="cm_license" class="sub"></p>
     <audio id="cm_preview" controls preload="none" hidden style="width:100%;height:38px"></audio>
     <button type="button" class="btn sm" data-act="musicupload">${ic("up")}Upload music</button>
     <input id="cm_upload" type="file" accept=".mp3,.wav,.m4a,.aac,.ogg,.flac" hidden>
@@ -5998,6 +5998,8 @@ function musicSettings() {
 function musicPreview() {
   const sel=$("#cm_track"), p=$("#cm_preview"); if (!sel || !p) return;
   p.pause(); p.hidden=!sel.value;
+  const info=(S.musicTracks || []).find(t=>t.id===sel.value), lic=$("#cm_license");
+  if(lic){lic.textContent=info?.license ? `${info.artist || "Unknown artist"} · ${info.duration || ""} · ${info.license} · ${info.cached ? "Cached locally" : "Download on first play"}` : (info?.source || "");}
   if (sel.value) p.src="/api/music/"+encodeURIComponent(sel.value)+"/audio";
   else {p.removeAttribute("src");p.load();}
 }
@@ -6007,14 +6009,24 @@ async function loadMusic(preferred) {
   try {
     const r=await api("/api/music");
     if ($("#cm_track")!==sel) return;
-    sel.innerHTML='<option value="">No music</option>'+r.tracks.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.category === "custom" ? " · Uploaded" : ""}</option>`).join("");
+    S.musicTracks=r.tracks;
+    musicOptions(chosen);
     sel.value=chosen;
     sel.disabled=false;
     const apply=$("#clipdlg [data-act=musicapply]"); if(apply) apply.disabled=false;
     musicPreview();
   } catch(e) { if($("#cm_track")===sel) toast("Music library unavailable: "+e.message,"bad"); }
 }
+function musicOptions(selected) {
+  const sel=$("#cm_track"); if(!sel)return;
+  const q=($("#cm_search")?.value||"").trim().toLowerCase();
+  const rows=(S.musicTracks||[]).filter(t=>t.id===selected||[t.name,t.artist,t.category,t.source].join(" ").toLowerCase().includes(q));
+  const groups=[...new Set(rows.map(t=>t.category))];
+  sel.innerHTML='<option value="">No music</option>'+groups.map(g=>`<optgroup label="${esc(g)}">${rows.filter(t=>t.category===g).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.duration?" · "+esc(t.duration):""}</option>`).join("")}</optgroup>`).join("");
+  sel.value=selected || "";
+}
 document.addEventListener("input",e=>{
+  if(e.target.id==="cm_search") musicOptions($("#cm_track")?.value);
   if(e.target.id==="cm_volume") $("#cm_vol_label").textContent=e.target.value+"%";
   if(e.target.id==="cm_voice") $("#cm_voice_label").textContent=e.target.value+"%";
 });
