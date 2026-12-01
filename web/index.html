@@ -5983,11 +5983,11 @@ function clipLanguagePanel(j,c) {
   return `<div class="ce3-f clip-language"><label>Caption languages</label><p class="sub">Create separate video versions. Original audio, edit and style are preserved.</p>
     <div class="clip-lang-grid">${CLIP_LANGUAGES.map(([k,l]) => {
       const v = versions.find(x => x.cap_lang === k && x.status !== "error");
-      return `<label class="clip-lang-choice"><input type="checkbox" data-clang="${k}" ${v ? "disabled" : ""}><span>${esc(l)}</span>${v ? '<small>Added</small>' : ''}</label>`;
+      return `<label class="clip-lang-choice"><input type="checkbox" data-clang="${k}" ${v ? "disabled" : ""}><span>${esc(l)}</span><small data-lang-added>${v ? "Added" : ""}</small></label>`;
     }).join("")}</div>
     <button type="button" class="btn primary" data-act="cliplanguages">${ic("plus")}Create language versions</button>
     <p class="sub">Translated subtitles, not voice dubbing. Downloads appear as separate clips in All videos.</p>
-    <div class="clip-lang-list">${versions.map(v => `<div class="clip-lang-row"><span>${esc(clipLangLabel(v.cap_lang))}</span><small>${esc(v.status === "error" ? "Failed" : v.status === "done" ? "Ready" : "Processing")}</small>${v.status === "done" ? `<a class="btn sm ghost" href="/media/${j.id}/${esc(v.file)}?download=1" title="Download ${esc(clipLangLabel(v.cap_lang))}">${ic("down")}</a>` : ""}</div>`).join("")}</div></div>`;
+    <div class="clip-lang-list" id="clipLangList">${versions.map(v => `<div class="clip-lang-row"><span>${esc(clipLangLabel(v.cap_lang))}</span><small>${esc(v.status === "error" ? "Failed" : v.status === "done" ? "Ready" : "Processing")}</small>${v.status === "done" ? `<a class="btn sm ghost" href="/media/${j.id}/${esc(v.file)}?download=1" title="Download ${esc(clipLangLabel(v.cap_lang))}">${ic("down")}</a>` : ""}</div>`).join("")}</div></div>`;
 }
 function drawClipDlg(full) {
   const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid), dlg = $("#clipdlg");
@@ -6035,6 +6035,18 @@ function drawClipDlg(full) {
   } else if (D.sig !== sig) { $("#stage").innerHTML = stage; vpWire(); }
   D.sig = sig;
   put($("#dposts"), "");
+  const list = $("#clipLangList");
+  if (list) {
+    const root = c.language_source || c.id, versions = j.clips.filter(x => x.language_source === root);
+    put(list, versions.map(v => `<div class="clip-lang-row"><span>${esc(clipLangLabel(v.cap_lang))}</span><small>${esc(v.status === "error" ? "Failed" : v.status === "done" ? "Ready" : "Processing")}</small>${v.status === "done" ? `<a class="btn sm ghost" href="/media/${j.id}/${esc(v.file)}?download=1" title="Download ${esc(clipLangLabel(v.cap_lang))}">${ic("down")}</a>` : ""}</div>`).join(""));
+    $$("#clipdlg [data-clang]").forEach(input => {
+      const added = versions.some(x => x.cap_lang === input.dataset.clang && x.status !== "error");
+      input.disabled = added;
+      if (added) input.checked = false;
+      const label = input.closest("label")?.querySelector("[data-lang-added]");
+      if (label) label.textContent = added ? "Added" : "";
+    });
+  }
 }
 // The clip as it will look with the changes, drawn over its own cover frame: the video band where the layout puts it,
 // the big text, the captions in their style, and the campaign's logo. Same geometry the server draws with.
