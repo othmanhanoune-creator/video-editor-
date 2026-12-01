@@ -31,6 +31,9 @@ $env:PEAKCUT_AI_PROVIDER = 'ollama'
 $env:PEAKCUT_AI_MODELS = 'qwen2.5:7b'
 $env:PEAKCUT_AI_BASE_URL = 'http://127.0.0.1:11434/v1'
 $env:PEAKCUT_AI_KEY = ''
+$env:PEAKCUT_ASR_URL = ''
+$env:PEAKCUT_ASR_TOKEN = ''
+$env:NO_PROXY = 'localhost,127.0.0.1,::1'
 $env:PEAKCUT_RELEASE_NOTICE = '0'
 $env:PEAKCUT_REPO_URL = ''
 $env:PEAKCUT_FOLLOW_URL = ''
@@ -73,6 +76,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Python syntax check failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Local smoke test failed. See the diagnostics above.' }
 Write-Host 'Starting studio at http://127.0.0.1:8765/app'
 Write-Host 'Close this terminal to stop the studio. Open the URL in your browser.'
-Start-Process 'http://127.0.0.1:8765/app'
+Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-Command',"for (`$i=0; `$i -lt 30; `$i++){try{Invoke-RestMethod http://127.0.0.1:8765/healthz -TimeoutSec 2 | Out-Null; Start-Process http://127.0.0.1:8765/app; break}catch{Start-Sleep -Seconds 2}}"
 & $python -m studio.server
 if ($LASTEXITCODE -ne 0) { throw 'Studio stopped with an error.' }
