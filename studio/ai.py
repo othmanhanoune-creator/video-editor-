@@ -80,9 +80,6 @@ def _from_dashboard() -> dict:
 
 def current() -> dict:
     """Provider, models, address and key: what the dashboard saved, or else what .env says."""
-    if config.env("CHANG_LONG_FREE_ONLY", "0") == "1":
-        return {"provider": "ollama", "models": list(config.AI_MODELS) or ["qwen2.5:7b"],
-                "base_url": "http://127.0.0.1:11434/v1", "key": ""}
     d = _from_dashboard()
     p = str(d.get("provider") or config.AI_PROVIDER or "").strip().lower()
     return {"provider": ALIASES.get(p, p),
@@ -132,8 +129,6 @@ def save(provider_id: str, model_ids, address: str = "", new_key=None) -> dict:
     """Save the choice made in the dashboard. `new_key` None keeps the key that is already there (the page never
     has it to send back); an empty string removes it."""
     p = ALIASES.get(str(provider_id or "").strip().lower(), str(provider_id or "").strip().lower())
-    if config.env("CHANG_LONG_FREE_ONLY", "0") == "1" and p != "ollama":
-        raise ValueError("Free-only mode uses local Ollama. No paid AI providers are enabled.")
     if p not in PROVIDERS:
         raise ValueError("Choose one of the AI services in the list.")
     if isinstance(model_ids, str):
@@ -183,8 +178,6 @@ def list_models(provider_id=None, address=None, with_key=None) -> list:
     """The model ids a service offers, so the settings page can show a list to pick from."""
     c = current()
     p = ALIASES.get(str(provider_id or c["provider"]).lower(), str(provider_id or c["provider"]).lower())
-    if config.env("CHANG_LONG_FREE_ONLY", "0") == "1":
-        p, address, with_key = "ollama", "http://127.0.0.1:11434/v1", ""
     if p not in PROVIDERS:
         raise ValueError("Choose one of the AI services in the list.")
     k = str(with_key or "").strip() or (c["key"] if c["provider"] == p else "")
