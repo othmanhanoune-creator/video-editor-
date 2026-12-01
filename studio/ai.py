@@ -183,6 +183,8 @@ def list_models(provider_id=None, address=None, with_key=None) -> list:
     """The model ids a service offers, so the settings page can show a list to pick from."""
     c = current()
     p = ALIASES.get(str(provider_id or c["provider"]).lower(), str(provider_id or c["provider"]).lower())
+    if config.env("CHANG_LONG_FREE_ONLY", "0") == "1":
+        p, address, with_key = "ollama", "http://127.0.0.1:11434/v1", ""
     if p not in PROVIDERS:
         raise ValueError("Choose one of the AI services in the list.")
     k = str(with_key or "").strip() or (c["key"] if c["provider"] == p else "")
