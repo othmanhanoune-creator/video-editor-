@@ -58,6 +58,19 @@ BUILTIN = [
     {"id": "b-podcast", "name": "Podcast split", "look": _look(LEGACY["bounce"], layout="podcast")},
     {"id": "b-cam", "name": "Cam on top", "look": _look(LEGACY["bounce"], layout="crop", cam={"x": 0, "y": 0, "w": 100, "h": 40})},
 ]
+# Professional corporate/social production presets; existing built-ins remain unchanged.
+BUILTIN.extend([
+    {"id": "b-studio-kinetic", "name": "Kinetic Editorial", "look": _look({"anim":"pop","font":"Poppins ExtraBold","size":120,"hi":"BCE5CA","per":3,"pop":110,"upper":False,"outline":4}, layout="crop", hook={"bg":False,"color":"FFFFFF","outline":6})},
+    {"id": "b-studio-luxury", "name": "Premium Minimal", "look": _look({"anim":"none","font":"Poppins ExtraBold","size":78,"color":"F2E9DB","outline":0,"shadow":True,"per":5,"upper":False,"y":82}, layout="fit", hook={"show":False})},
+    {"id": "b-studio-tech", "name": "Technical Explainer", "look": _look({"anim":"box","font":"Poppins ExtraBold","size":88,"hi":"294D42","color":"FFFFFF","per":4,"outline":0,"shadow":True,"upper":False,"y":76}, layout="fit", hook={"bg":True,"bgc":"E4EDE8","color":"142D25"})},
+    {"id": "b-studio-doc", "name": "Factory Documentary", "look": _look({"anim":"none","size":84,"per":5,"upper":False,"outline":3,"shadow":True,"y":85}, layout="crop", hook={"show":False})},
+    {"id": "b-studio-karaoke", "name": "Active Word", "look": _look({"anim":"fill","font":"Poppins ExtraBold","size":105,"hi":"B7E5A5","per":4,"upper":False,"outline":4}, layout="crop", hook={"show":False})},
+    {"id": "b-studio-compare", "name": "Split Comparison", "look": _look({"anim":"none","size":80,"per":4,"upper":False,"outline":3,"shadow":True,"y":82}, layout="split", hook={"bg":True,"bgc":"DDE8E2","color":"172D25"})},
+    {"id": "b-studio-expert", "name": "Expert Interview", "look": _look({"anim":"none","size":88,"per":5,"upper":False,"outline":3,"shadow":True,"y":79}, layout="podcast", hook={"show":False})},
+    {"id": "b-studio-hook", "name": "Bold Social Hook", "look": _look({"anim":"pop","font":"Anton","size":145,"hi":"E3DA9F","per":2,"pop":112,"outline":5}, layout="crop", hook={"bg":True,"bgc":"EFEFE8","color":"18201B"})},
+    {"id": "b-studio-highlight", "name": "Keyword Spotlight", "look": _look({"anim":"box","size":102,"hi":"3A6850","per":3,"outline":1,"shadow":True,"upper":False}, layout="blur", hook={"show":False})},
+    {"id": "b-studio-event", "name": "Trade Show Recap", "look": _look({"anim":"fill","size":95,"hi":"E2CA98","per":4,"upper":False,"outline":4,"shadow":True,"y":77}, layout="crop", hook={"bg":True,"bgc":"263C32","color":"FFFFFF"})},
+])
 DEFAULT_ID = "b-bounce"
 _BY_ID = {t["id"]: t for t in BUILTIN}
 

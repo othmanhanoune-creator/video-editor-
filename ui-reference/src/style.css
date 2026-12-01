@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline { --color-background:#171819; --color-foreground:#f5f5f5; --color-card:#222325; --color-border:#393a3c; --color-muted:#2c2d30; --color-muted-foreground:#a2a3a8; --color-accent:#35363a; --color-accent-foreground:#f5f5f5; --color-primary:#a9d9bc; --color-primary-foreground:#12261a; --color-secondary:#303134; --color-secondary-foreground:#f5f5f5; --color-popover:#222325; --color-popover-foreground:#f5f5f5; --color-ring:#a9d9bc; }
+:root{color-scheme:dark;font-family:Inter,'Segoe UI','Microsoft YaHei','Noto Sans CJK SC',Arial,sans-serif;background:#151617;color:#f5f5f5}button{cursor:pointer}button:focus-visible{outline:2px solid #a9d9bc;outline-offset:3px}select{color-scheme:dark} .custom-scrollbar{scrollbar-width:thin} 
