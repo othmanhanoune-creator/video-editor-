@@ -23,7 +23,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 
 from . import admin as admins
-from . import campaigns, discover
+from . import campaigns, discover, music
 from . import account, load, shortcut, updates
 from . import (accounts, ai, alerts, auth, brain, config, creators, ctx, db, jobs, live, media, posting,
                profiles, render, safe, templates, transcribe, usage)
@@ -137,6 +137,8 @@ class Gate:
                 if path == "/api/upload" or piece else 256 * 1024
             if method == "POST" and path.endswith("/logo") and path.startswith(("/api/my-campaigns/", "/api/creators/")):
                 cap = 26 * 1024 * 1024          # a campaign's logo: a picture, a GIF or a short video (MAX_LOGO_MB)
+            if method == "POST" and path == "/api/music":
+                cap = (music.MAX_MB + 1) * 1024 * 1024
             try:
                 if int(req.headers.get("content-length") or 0) > cap:
                     return await deny(413, f"That file is too big. The limit is {config.MAX_UPLOAD_MB} MB." if path == "/api/upload"
@@ -1253,6 +1255,34 @@ def clip_anyway(jid: str):
     jobs.enqueue(job)
     creators.log(job["creator"], f"Clip anyway asked for: {job.get('title') or 'a video'}") if job.get("creator") else None
     return jobs.public(job)
+
+
+@app.get("/api/music")
+def music_library():
+    return {"tracks": music.tracks(), "max_mb": music.MAX_MB}
+
+
+@app.post("/api/music")
+def music_upload(file: UploadFile = File(...), licensed: str = Form("")):
+    if licensed != "yes":
+        raise HTTPException(400, "Confirm you have permission to use this soundtrack commercially.")
+    _throttle("musicupload:" + ctx.uid(), 10, 600)
+    try:
+        return music.add_upload(file.file, file.filename)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except TimeoutError:
+        raise HTTPException(400, "Audio decoding timed out.")
+
+
+@app.get("/api/music/{track_id}/audio")
+def music_audio(track_id: str):
+    try:
+        path = music.track_path(track_id)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+    return FileResponse(path, media_type="audio/wav" if path.suffix == ".wav" else "audio/mpeg",
+                        headers={"Cache-Control": "private, max-age=3600"})
 
 
 @app.post("/api/jobs/{jid}/clips/{cid}/render")
