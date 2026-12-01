@@ -2243,6 +2243,7 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
 
 .side-head .studio-wordmark{height:36px;display:flex;flex-direction:column;justify-content:center;font-weight:650;font-size:18px;line-height:1;letter-spacing:-.6px;color:var(--frame-text);white-space:nowrap}.side-head .studio-wordmark small{font-size:9px;letter-spacing:2.3px;margin-top:5px;color:var(--frame-dim)}.side-head .studio-compact{width:0}.app.mini .studio-wordmark{display:none}.vb{background:var(--brand-soft);color:var(--brand-deep)}.vb b{color:var(--brand-ink)}
 .side-head .studio-brand{display:flex;align-items:center;gap:8px;width:auto;height:36px;min-width:0}.side-head .studio-logo{width:42px;height:36px;object-fit:contain;flex:none}.side-head .studio-brand .studio-wordmark{font-size:15px;letter-spacing:-.5px}.side-head .studio-icon{object-fit:contain}.app.mini .studio-brand{display:none}
+.clip-language{display:grid;gap:8px}.clip-language .sub{margin:0}.clip-lang-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.clip-lang-choice{display:flex!important;align-items:center;gap:7px;padding:8px;border:1px solid var(--line-2);border-radius:8px;background:var(--muted);font-size:12px!important;font-weight:500!important;cursor:pointer;min-width:0}.clip-lang-choice input{width:14px!important;height:14px!important;flex:none;accent-color:var(--brand-deep);margin:0!important}.clip-lang-choice span{flex:1;min-width:0;overflow-wrap:anywhere}.clip-lang-choice small{font-size:10px;color:var(--dim)}.clip-lang-list{display:grid;gap:5px}.clip-lang-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:12px}.clip-lang-row span{flex:1}.clip-lang-row small{color:var(--dim)}
 </style>
 </head>
 <body>
@@ -4032,6 +4033,7 @@ function clipHtml(j, c) {
       <span class="badge l ${scoreCls(c.score)}" title="${c.score ? "AI score" : "Made by hand"}">${c.score ? `Score ${c.score}` : "By hand"}</span><span class="badge r">${fmt(c.end - c.start)}</span></button>
     <div class="clip-body">
       <div class="ttl2" title="${esc(c.title || c.hook || "")}">${esc(c.title || c.hook || "Untitled clip")}</div>
+      ${c.language_source ? `<div class="sub">${esc(clipLangLabel(c.cap_lang))} · Caption version</div>` : ""}
       
       <div class="clip-foot">
         ${busyClip ? "" : `<label class="selck" title="Select this clip"><input type="checkbox" data-sel="${key}" ${sel().has(key) ? "checked" : ""} aria-label="Select this clip"></label>`}
@@ -5973,6 +5975,20 @@ async function saveSettings() { const d = {}; $$("#sform [data-s]").forEach(i =>
 
 /* ============================================================ clip editor */
 function openClip(jid, cid) { D.jid = jid; D.cid = cid; D.sig = ""; drawClipDlg(true); $("#clipdlg").showModal(); }
+const CLIP_LANGUAGES = [["en","English"],["ja","日本語 · Japanese"],["ko","한국어 · Korean"],["es","Español · Spanish"],["pt","Português · Portuguese"],["fr","Français · French"],["ar","العربية · Arabic"],["de","Deutsch · German"]];
+const clipLangLabel = code => CLIP_LANGUAGES.find(([k]) => k === code)?.[1] || code || "Original";
+function clipLanguagePanel(j,c) {
+  const root = c.language_source || c.id;
+  const versions = j.clips.filter(x => x.language_source === root);
+  return `<div class="ce3-f clip-language"><label>Caption languages</label><p class="sub">Create separate video versions. Original audio, edit and style are preserved.</p>
+    <div class="clip-lang-grid">${CLIP_LANGUAGES.map(([k,l]) => {
+      const v = versions.find(x => x.cap_lang === k && x.status !== "error");
+      return `<label class="clip-lang-choice"><input type="checkbox" data-clang="${k}" ${v ? "disabled" : ""}><span>${esc(l)}</span>${v ? '<small>Added</small>' : ''}</label>`;
+    }).join("")}</div>
+    <button type="button" class="btn primary" data-act="cliplanguages">${ic("plus")}Create language versions</button>
+    <p class="sub">Translated subtitles, not voice dubbing. Downloads appear as separate clips in All videos.</p>
+    <div class="clip-lang-list">${versions.map(v => `<div class="clip-lang-row"><span>${esc(clipLangLabel(v.cap_lang))}</span><small>${esc(v.status === "error" ? "Failed" : v.status === "done" ? "Ready" : "Processing")}</small>${v.status === "done" ? `<a class="btn sm ghost" href="/media/${j.id}/${esc(v.file)}?download=1" title="Download ${esc(clipLangLabel(v.cap_lang))}">${ic("down")}</a>` : ""}</div>`).join("")}</div></div>`;
+}
 function drawClipDlg(full) {
   const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid), dlg = $("#clipdlg");
   if (!c) { if (dlg.open) dlg.close(); return; }
@@ -6010,6 +6026,7 @@ function drawClipDlg(full) {
           <button class="btn sm primary" data-act="cdremake" hidden>${ic("scissors")}Make again</button></div>
           ${c.soft ? `<p class="hq-note">${ic("warn")}This video is low quality, so the zoomed-in part may look soft.</p>` : ""}</div>` : ""}
         <div class="ce3-line"></div>
+        ${c.status === "done" ? clipLanguagePanel(j,c) : ""}
         <div id="dposts" hidden></div>
         <div class="ce-foot">${c.status === "done" ? `<a class="btn sm ghost" href="${m}${esc(c.file)}?download=1">${ic("down")}Download</a>` : ""}<span class="grow"></span>
           <button class="btn sm ghost" data-act="delclip" data-j="${j.id}" data-c="${esc(c.id)}">${ic("trash")}Delete</button></div>
@@ -6563,6 +6580,30 @@ document.addEventListener("click", async e => {
     if (a === "tour") return startTour();
     if (a === "whatsnew") return go("updates");
     if (a.startsWith("tpl") || a === "gotpls" || a === "cbopts" || a === "cbsave") return tplAct(a, d);
+    if (a === "cliplanguages") {
+      const langs = $$("#clipdlg [data-clang]:checked").map(x => x.dataset.clang);
+      if (!langs.length) return toast("Select at least one caption language.");
+      const jid = D.jid, cid = D.cid;
+      b.disabled = true;
+      let count = 0, failures = [];
+      try {
+        for (const lang of langs) {
+          try {
+            const r = await send(`/api/jobs/${encodeURIComponent(jid)}/clips/${encodeURIComponent(cid)}/copy`, {cap_lang:lang});
+            if (r.job) {
+              const idx = S.jobs.findIndex(j => j.id === jid);
+              if (idx >= 0) S.jobs[idx] = r.job;
+            }
+            count++;
+          } catch (err) { failures.push(clipLangLabel(lang) + ": " + err.message); }
+        }
+        if (count) toast(`${count} language version${count === 1 ? "" : "s"} queued. Original kept.`, "ok");
+        if (failures.length) toast(failures.join("; "), "bad");
+        if (D.jid === jid && D.cid === cid && $("#clipdlg").open) drawClipDlg(true);
+        await tick();
+      } finally { b.disabled = false; }
+      return;
+    }
     if (a === "cdremake") { const v = $("#cd_tpl")?.value; if (!v) return;
       await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, {template: v}); toast("Making it again in this style. Posts wait for the new version.", "ok"); await tick(); return drawClipDlg(true); }
     if (a === "settab") { e.preventDefault(); if (S.tplEdit?.dirty && !await ask("Leave without saving?", "Your changes to this style are lost.", "Leave", true)) return;
