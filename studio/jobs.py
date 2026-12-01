@@ -842,7 +842,11 @@ def render_one(job, clip, words):
         spoken = ((heard or {}).get("lang") or job.get("lang") or "").split("-")[0]
         # Hindi or Urdu speech already comes out in Roman letters (Hinglish): nothing to do for Hinglish, and the
         # words are written again in their own script for Urdu or Hindi
-        if explicit_language:
+        native_zh = caps and (spoken == "zh" or _speech(job) == "zh") and tl in ("", "zh")
+        if native_zh:
+            # Preserve the original Mandarin transcript rather than translating via English.
+            raw = [w for w in words if clip["start"] - 0.3 <= w["s"] < clip["end"]] or raw
+        elif explicit_language:
             # Use the source transcript, never the previously translated language.
             source_words = [w for w in words if clip["start"] - 0.3 <= w["s"] < clip["end"]] or raw
             if not source_words:
@@ -869,7 +873,7 @@ def render_one(job, clip, words):
                     pass
         # the last word on it: whatever was said, nothing is drawn in Hindi or Urdu script
         # (Urdu or Hindi asked for in their own script: drawn in it; any other language: never Hindi or Urdu script)
-        script = tl if tl in ("hi", "ur", "ar", "ja", "ko") and raw and (explicit_language or clip.get("trans_for") == span + [tl]) else ""
+        script = "zh" if native_zh else (tl if tl in ("hi", "ur", "ar", "ja", "ko", "zh") and raw and (explicit_language or clip.get("trans_for") == span + [tl]) else "")
         local.update(script=script, cap_lang=tl)
         near = [dict(w, s=w["s"] - off, e=w["e"] - off) for w in (raw if script or not raw else roman.words(raw))]
         if explicit_language:

@@ -27,6 +27,9 @@ MODELS = {
            "Parakeet TDT 0.6b v2 by NVIDIA (CC-BY-4.0)", ""),
     "ar": ("Arabic", config.ASR_MODEL_AR, config.ASR_MODEL_AR_URL, 107,
            "FastConformer Arabic by NVIDIA (CC-BY-4.0)", config.ASR_MODEL_AR_SHA256),
+    "zh": ("Chinese (Mandarin)", "sherpa-onnx-zipformer-multi-zh-hans-2023-9-2",
+           _SHERPA + "sherpa-onnx-zipformer-multi-zh-hans-2023-9-2.tar.bz2", 310,
+           "Icefall Zipformer Chinese by zrjin / k2-fsa", ""),
 }
 DEFAULT = "en"
 WAIT = 60   # seconds of silence from the connection before giving up, so a stalled download cannot hang everything

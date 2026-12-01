@@ -89,6 +89,19 @@ def _model_files(d) -> dict:
         names = {p: d / (f"{p}.{k}.onnx" if k else f"{p}.onnx") for p in ("encoder", "decoder", "joiner")}
         if all(f.is_file() for f in names.values()):
             return {p: str(f) for p, f in names.items()}
+    # Icefall Zipformer releases use epoch-qualified filenames and a full-precision decoder.
+    if d.name == fetch_model.MODELS["zh"][1]:
+        suffixes = {"encoder": ("int8", ""), "decoder": ("", "int8"), "joiner": ("int8", "")}
+        files = {}
+        for part, kinds in suffixes.items():
+            for kind in (kinds if PROVIDER == "cpu" else ("", "int8")):
+                pattern = f"{part}-*.{kind}.onnx" if kind else f"{part}-*.onnx"
+                matches = sorted(f for f in d.glob(pattern) if kind or not f.name.endswith((".int8.onnx", ".fp16.onnx")))
+                if matches:
+                    files[part] = str(matches[0])
+                    break
+        if len(files) == 3:
+            return files
     raise FileNotFoundError(f"No speech model files in {d}")
 
 
@@ -180,7 +193,7 @@ def _new(lang: str = fetch_model.DEFAULT):
         sample_rate=16000,
         feature_dim=80,
         decoding_method="greedy_search",
-        model_type="nemo_transducer",
+        model_type="" if lang == "zh" else "nemo_transducer",
         provider=PROVIDER,
     )
 
@@ -250,13 +263,13 @@ BATCH = int(os.environ.get("PEAKCUT_ASR_BATCH", "1"))   # pieces decoded togethe
 ARABIC_MARKS = re.compile(r"[ً-ْٰـ]")    # vowel marks and the stretching line (tatweel)
 
 
-def _words(tokens, timestamps, a: int, b: int) -> list:
+def _words(tokens, timestamps, a: int, b: int, lang: str = fetch_model.DEFAULT) -> list:
     out = []
     tokens = [ARABIC_MARKS.sub("", t) for t in tokens]       # Arabic captions read as people type them: no vowel marks
     off, seg_end = a / 16000.0, b / 16000.0
     cur, gap = None, False
     for tok, t in zip(tokens, timestamps):
-        new_word = tok.startswith((" ", "▁")) or gap
+        new_word = tok.startswith((" ", "▁")) or gap or (lang == "zh" and bool(re.search(r"[\u3400-\u9fff]", tok)))
         piece = tok.replace("▁", " ").strip()
         if not piece:
             gap = True      # a space on its own: whatever comes next starts a new word ("in" "120", not "in120")
@@ -368,7 +381,7 @@ def transcribe(audio: np.ndarray, on_progress=None, lang: str = fetch_model.DEFA
                     raise
                 continue
             time.sleep(0.02)
-        out = [_words(tok, ts, a, b) for (a, b, _), (tok, ts) in zip(group, got)]
+        out = [_words(tok, ts, a, b, lang) for (a, b, _), (tok, ts) in zip(group, got)]
         done[0] += 1
         if on_progress:
             on_progress(done[0] / len(groups))

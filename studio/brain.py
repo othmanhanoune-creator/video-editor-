@@ -1050,8 +1050,8 @@ def _spread(text: str, s: float, e: float) -> list:
 # type it; "ur" and "hi": Urdu in its own (Nastaliq) script and Hindi in Devanagari.
 CAP_LANGS = {"rom": "Hinglish (Roman Urdu / Hindi)", "en": "English", "ur": "Urdu", "hi": "Hindi", "es": "Spanish",
              "pt": "Portuguese", "fr": "French", "de": "German", "it": "Italian", "id": "Indonesian", "tr": "Turkish",
-             "ja": "Japanese", "ko": "Korean", "ar": "Arabic"}
-SCRIPT_NOTE = {"ja": " Use natural Japanese in kanji and kana, not romaji. Break long phrases into short readable caption segments.",
+             "ja": "Japanese", "ko": "Korean", "ar": "Arabic", "zh": "Simplified Chinese"}
+SCRIPT_NOTE = {"zh": " Use natural Simplified Chinese, without pinyin. Break captions into short readable segments.", "ja": " Use natural Japanese in kanji and kana, not romaji. Break long phrases into short readable caption segments.",
                "ko": " Use natural Korean in Hangul, not romanized Korean.",
                "ar": " Use clear Modern Standard Arabic in Arabic script, not transliteration. Preserve right-to-left reading order.",
                "rom": " Write it in Roman letters, the way people type Urdu or Hindi in chats (Hinglish), English words "
@@ -1083,7 +1083,7 @@ TRANSLATE_SCHEMA = {"type": "OBJECT", "properties": {"lines": {"type": "ARRAY", 
 def _spread_by_length(text: str, s: float, e: float, lang: str = "") -> list:
     """A translated line's words over the time its original line was said, each word's share by its length."""
     parts = text.split()
-    if lang == "ja":
+    if lang in ("ja", "zh"):
         parts = [p[i:i+20] for p in parts for i in range(0, len(p), 20)]
     if not parts:
         return []
