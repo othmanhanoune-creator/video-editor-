@@ -10,6 +10,9 @@ import tempfile
 import threading
 import uuid
 import wave
+import hashlib
+import urllib.request
+import urllib.parse
 from pathlib import Path
 
 from . import config, ctx
@@ -33,9 +36,64 @@ def _user_dir():
     return d
 
 
+def _catalog():
+    rows = json.loads(Path(__file__).with_name("music_catalog.json").read_text(encoding="utf-8"))["tracks"]
+    return {r["id"]: r for r in rows if r.get("license") == "CC0-1.0"
+            and re.fullmatch(r"fp-[0-9a-f]+", r["id"])
+            and r["url"] == "https://freepd.cn/api/music/" + r["id"][3:]}
+
+
+def _cache_path(track_id):
+    d = config.DATA_DIR / "music-freepd"
+    d.mkdir(parents=True, exist_ok=True)
+    return d / (hashlib.sha256(track_id.encode()).hexdigest()[:32] + ".mp3")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        p = urllib.parse.urlsplit(newurl)
+        if p.scheme != "https" or p.hostname not in ("freepd.cn", "en.freepd.cn"):
+            raise ValueError("Music provider redirected outside its approved download domains.")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _fetch_catalog_track(row):
+    p = _cache_path(row["id"])
+    with _LOCK:
+        if p.is_file():
+            return p
+        tmp = p.with_suffix(".part")
+        try:
+            request = urllib.request.Request(row["url"], headers={"User-Agent": "ChanglongFlor Studio/1.0"})
+            with urllib.request.build_opener(_NoRedirect()).open(request, timeout=25) as response, tmp.open("wb") as out:
+                total = 0
+                while True:
+                    data = response.read(1024 * 1024)
+                    if not data:
+                        break
+                    total += len(data)
+                    if total > MAX_MB * 1024 * 1024:
+                        raise ValueError("Provider track exceeds the 30 MB download limit.")
+                    out.write(data)
+            probe = subprocess.run(["ffprobe", "-v", "error", "-f", "mp3", "-show_entries",
+                                    "stream=codec_type", "-of", "json", str(tmp)],
+                                   capture_output=True, text=True, timeout=20, creationflags=NO_WINDOW)
+            if probe.returncode or not any(x.get("codec_type") == "audio" for x in json.loads(probe.stdout).get("streams", [])):
+                raise ValueError("Provider did not return a valid MP3. Open the source page to download it manually.")
+            tmp.replace(p)
+            p.with_suffix(".json").write_text(json.dumps(row, ensure_ascii=False, indent=2), encoding="utf-8")
+        except (OSError, subprocess.TimeoutExpired, ValueError) as e:
+            raise ValueError("Could not download this free music track. Try another or import it manually.") from e
+        finally:
+            tmp.unlink(missing_ok=True)
+    return p
+
+
 def tracks():
-    out = [{"id": k, "name": v[0], "category": k, "source": "Original synthesized instrumental"}
-           for k, v in BUILTINS.items()]
+    out = [{**{k: v for k, v in row.items() if k != "url"}, "cached": _cache_path(row["id"]).is_file()}
+           for row in _catalog().values()]
+    out += [{"id": k, "name": v[0], "category": k, "source": "Original synthesized instrumental", "cached": True}
+            for k, v in BUILTINS.items()]
     for f in sorted(_user_dir().glob("*.json")):
         try:
             info = json.loads(f.read_text(encoding="utf-8"))
@@ -88,6 +146,13 @@ def _synth(path, key):
 
 
 def track_path(track_id, create=True):
+    if not isinstance(track_id, str):
+        raise ValueError("Invalid music track.")
+    if track_id.startswith("fp-"):
+        row = _catalog().get(track_id)
+        if not row:
+            raise ValueError("Unknown FreePD track.")
+        return _fetch_catalog_track(row) if create else _cache_path(track_id)
     if track_id in BUILTINS:
         d = config.DATA_DIR / "music-builtin-v1"
         d.mkdir(parents=True, exist_ok=True)
