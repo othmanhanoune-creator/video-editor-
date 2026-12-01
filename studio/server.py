@@ -39,7 +39,7 @@ def _quiet(fn):
         print(f"  {e}", flush=True)
 
 
-app = FastAPI(title="PeakCut", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="ChanglongFlor Studio", docs_url=None, redoc_url=None, openapi_url=None)
 WEB = config.ROOT / "web"
 OPEN = ("/api/auth/", "/pub/", "/api/public", "/auth/google/", "/auth/verify", "/brand/", "/assets/", "/webhooks/meta/", "/healthz", "/favicon.ico", "/robots.txt", "/sitemap.xml")
 PAGES = {"/": "landing.html", "/login": "auth.html", "/signup": "auth.html", "/reset": "reset.html",
@@ -71,7 +71,7 @@ def _tell_release():
         with db.engine.connect() as c:
             ids = [r[0] for r in c.execute(sa.select(db.users.c.id).where(db.users.c.disabled == sa.false(), db.users.c.created_at < STARTED))]
         for uid in ids:
-            notices.add(uid, "update", "PeakCut has been updated", "Tap to see what's new.", "/whats-new", ref="release:" + config.RELEASE)
+            notices.add(uid, "update", "ChanglongFlor Studio has been updated", "Tap to see what's new.", "/whats-new", ref="release:" + config.RELEASE)
     except Exception:  # noqa: BLE001
         traceback.print_exc()
 
@@ -437,15 +437,7 @@ _LANDING: dict = {}
 
 @app.get("/")
 def landing():
-    f = WEB / "landing.html"
-    m = f.stat().st_mtime
-    if _LANDING.get("m") != m:
-        html = f.read_text(encoding="utf-8").replace("{{SITE}}", config.PUBLIC_URL)
-        _LANDING.update(m=m, html=html, etag='"' + hashlib.md5(html.encode()).hexdigest() + '"')
-    # fresh for five minutes; after that a CDN or browser may show its copy while it quietly fetches the new one
-    return HTMLResponse(_LANDING["html"], headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
-                                                   "ETag": _LANDING["etag"]})
-
+    return RedirectResponse("/app", status_code=303, headers={"Cache-Control": "private, no-store"})
 
 @app.get("/robots.txt")
 def robots():
