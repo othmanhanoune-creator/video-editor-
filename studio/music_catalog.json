@@ -1071,6 +1071,138 @@
       "license_url": "https://freepd.cn/music/about",
       "page": "https://freepd.cn/music/track/ambiant-truth",
       "url": "https://freepd.cn/api/music/5a6f6e65642f416d6269616e742054727574682e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f412056657279204272616479205370656369616c2e6d7033",
+      "name": "A Very Brady Special",
+      "category": "Luxury / lifestyle",
+      "artist": "Kevin MacLeod",
+      "duration": "6:28",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/a-very-brady-special",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f412056657279204272616479205370656369616c2e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f416d617a696e672047726163652e6d7033",
+      "name": "Amazing Grace",
+      "category": "Luxury / lifestyle",
+      "artist": "Kevin MacLeod",
+      "duration": "1:55",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/amazing-grace",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f416d617a696e672047726163652e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f42726f746865727320556e6974652e6d7033",
+      "name": "Brothers Unite",
+      "category": "Luxury / lifestyle",
+      "artist": "Alexander Nakarada",
+      "duration": "3:04",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/brothers-unite",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f42726f746865727320556e6974652e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f427572742773205265717569656d2e6d7033",
+      "name": "Burt's Requiem",
+      "category": "Luxury / lifestyle",
+      "artist": "Alexander Nakarada",
+      "duration": "6:29",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/burt-s-requiem",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f427572742773205265717569656d2e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f4368616d7020646520746f75726e65736f6c2e6d7033",
+      "name": "Champ de tournesol",
+      "category": "Luxury / lifestyle",
+      "artist": "Komiku",
+      "duration": "1:58",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/champ-de-tournesol",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f4368616d7020646520746f75726e65736f6c2e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f486f72697a6f6e20466c6172652e6d7033",
+      "name": "Horizon Flare",
+      "category": "Luxury / lifestyle",
+      "artist": "Alexander Nakarada",
+      "duration": "1:42",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/horizon-flare",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f486f72697a6f6e20466c6172652e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f49736f6c6174696f6e2057616c747a2e6d7033",
+      "name": "Isolation Waltz",
+      "category": "Luxury / lifestyle",
+      "artist": "Bryan Teoh",
+      "duration": "3:25",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/isolation-waltz",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f49736f6c6174696f6e2057616c747a2e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f4c61204369746164656c6c652e6d7033",
+      "name": "La Citadelle",
+      "category": "Luxury / lifestyle",
+      "artist": "Komiku",
+      "duration": "2:42",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/la-citadelle",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f4c61204369746164656c6c652e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f4c616e647261277320447265616d2e6d7033",
+      "name": "Landra's Dream",
+      "category": "Luxury / lifestyle",
+      "artist": "Jason Shaw",
+      "duration": "1:29",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/landra-s-dream",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f4c616e647261277320447265616d2e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f4c6f76656c79205069616e6f20536f6e672e6d7033",
+      "name": "Lovely Piano Song",
+      "category": "Luxury / lifestyle",
+      "artist": "Rafael Krux",
+      "duration": "1:36",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/lovely-piano-song",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f4c6f76656c79205069616e6f20536f6e672e6d7033"
+    },
+    {
+      "id": "fp-526f6d616e63652f4c75636b7920427265616b2e6d7033",
+      "name": "Lucky Break",
+      "category": "Luxury / lifestyle",
+      "artist": "Bryan Teoh",
+      "duration": "4:46",
+      "source": "FreePD.cn",
+      "license": "CC0-1.0",
+      "license_url": "https://freepd.cn/music/about",
+      "page": "https://freepd.cn/music/track/lucky-break",
+      "url": "https://freepd.cn/api/music/526f6d616e63652f4c75636b7920427265616b2e6d7033"
     }
   ]
 }
